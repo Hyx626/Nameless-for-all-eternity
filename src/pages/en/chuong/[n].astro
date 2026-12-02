@@ -1,0 +1,6 @@
+---
+import ChapterView from '../../../views/ChapterView.astro';
+import { chapterPaths } from '../../../lib/chapters';
+export const getStaticPaths = chapterPaths;
+---
+<ChapterView lang="en" {...Astro.props} />

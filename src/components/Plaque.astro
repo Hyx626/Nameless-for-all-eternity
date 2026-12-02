@@ -1,0 +1,22 @@
+---
+// Nút "tấm khắc" (xem phần .plaque trong src/styles/global.css).
+// Có href thì là link, không có thì là <button>.
+import EngravedIcon, { type IconName } from './EngravedIcon.astro';
+
+interface Props {
+  href?: string;
+  icon?: IconName;
+  small?: boolean;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { href, icon, small, class: extra, ...rest } = Astro.props;
+const cls = ['plaque', small && 'plaque--small', extra].filter(Boolean).join(' ');
+const Tag = href ? 'a' : 'button';
+---
+<Tag class={cls} href={href} type={href ? undefined : 'button'} {...rest}>
+  <span class="plaque__rule" aria-hidden="true"></span>
+  <span class="plaque__glow" aria-hidden="true"></span>
+  {icon && <EngravedIcon name={icon} class="plaque__icon" />}
+  <span class="plaque__label"><slot /></span>
+</Tag>

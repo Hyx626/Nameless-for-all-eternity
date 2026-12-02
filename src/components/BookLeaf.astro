@@ -1,0 +1,158 @@
+---
+// Một dải dọc của bìa sách. Các dải lồng vào nhau (dải sau nằm bên phải và là con của dải trước),
+// nên mỗi dải chỉ cần xoay thêm một góc nhỏ so với dải trước nó là cả tấm bìa cong lại như giấy.
+// Mỗi dải chứa nguyên hình bìa nhưng dịch sang trái đúng phần của nó, ghép lại thành một tấm liền.
+interface Props { i: number; n: number; title: string; sub: string }
+const { i, n, title, sub } = Astro.props;
+---
+<div class:list={['leaf', { 'leaf--root': i === 0 }]} style={`--i:${i};--n:${n}`}>
+  <div class="leaf__face">
+    <div class="leaf__art">
+      <span class="art__spine"></span>
+      <span class="art__frame">
+        <span class="art__orn art__orn--tl"></span><span class="art__orn art__orn--tr"></span>
+        <span class="art__orn art__orn--bl"></span><span class="art__orn art__orn--br"></span>
+      </span>
+      <div class="art__plate">
+        <p class="art__title">{title}</p>
+        <span class="art__rule"></span>
+        <p class="art__sub">{sub}</p>
+      </div>
+    </div>
+  </div>
+  <div class="leaf__back"></div>
+  {i + 1 < n && <Astro.self i={i + 1} n={n} title={title} sub={sub} />}
+</div>
+
+<style>
+  .leaf {
+    --w: calc(100vw / var(--n));
+    position: absolute;
+    top: 0;
+    height: 100vh;
+    height: 100lvh;
+    width: var(--w);
+    transform-style: preserve-3d;
+    transform-origin: 0 50%;
+  }
+  /* dải đầu nằm sát mép trái; các dải sau nối tiếp bên phải dải cha */
+  .leaf .leaf { left: var(--w); }
+  .leaf__face {
+    position: absolute;
+    inset: 0 -1px 0 0; /* chồng 1px để không hở khe giữa các dải khi cong */
+    overflow: hidden;
+    backface-visibility: hidden;
+  }
+  /* mặt trong của bìa: giấy lót cũ, thấy được khi tấm bìa cuộn qua */
+  .leaf__back {
+    position: absolute;
+    inset: 0 -1px 0 0;
+    transform: rotateY(180deg);
+    backface-visibility: hidden;
+    background: color-mix(in srgb, var(--bg-raised) 55%, #4a3726);
+  }
+  .leaf__back::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: 0.18;
+    -webkit-mask: url('../assets/fx/smoke-2.svg') 0 0 / 22rem 22rem;
+    mask: url('../assets/fx/smoke-2.svg') 0 0 / 22rem 22rem;
+  }
+  .leaf__art {
+    --leather: color-mix(in srgb, var(--accent-deep) 38%, #1b120d);
+    --gilt: color-mix(in srgb, var(--ember) 75%, #3a2a1a);
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--i) * var(--w) * -1);
+    width: 100vw;
+    background:
+      radial-gradient(70% 60% at 55% 45%, color-mix(in srgb, var(--leather) 70%, #5a3424), transparent 75%),
+      radial-gradient(120% 90% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.55)),
+      var(--leather);
+  }
+  /* thớ da */
+  .leaf__art::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: 0.22;
+    -webkit-mask: url('../assets/fx/smoke-1.svg') 0 0 / 18rem 18rem;
+    mask: url('../assets/fx/smoke-1.svg') 0 0 / 18rem 18rem;
+  }
+  .art__spine {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: clamp(2rem, 4vw, 3.5rem);
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 14%, rgb(0 0 0 / 0.45) 14% 15%, color-mix(in srgb, var(--gilt) 40%, transparent) 15% 15.4%, transparent 15.4% 22%),
+      linear-gradient(to right, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.1) 70%, rgb(0 0 0 / 0.4));
+  }
+  .art__frame {
+    position: absolute;
+    inset: clamp(1.25rem, 4vw, 3rem) clamp(1.25rem, 4vw, 3rem) clamp(1.25rem, 4vw, 3rem) calc(clamp(2rem, 4vw, 3.5rem) + clamp(1rem, 3vw, 2.25rem));
+    border: 1px solid color-mix(in srgb, var(--gilt) 70%, transparent);
+    outline: 1px solid color-mix(in srgb, var(--gilt) 40%, transparent);
+    outline-offset: -7px;
+  }
+  .art__orn {
+    position: absolute;
+    width: 0.8rem;
+    height: 0.8rem;
+    border: 1px solid var(--gilt);
+    background: var(--leather);
+    rotate: 45deg;
+  }
+  .art__orn--tl { top: -0.4rem; left: -0.4rem; }
+  .art__orn--tr { top: -0.4rem; right: -0.4rem; }
+  .art__orn--bl { bottom: -0.4rem; left: -0.4rem; }
+  .art__orn--br { bottom: -0.4rem; right: -0.4rem; }
+  .art__plate {
+    position: absolute;
+    inset: 0 0 0 clamp(2rem, 4vw, 3.5rem);
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.9rem;
+    padding: 2rem;
+    text-align: center;
+  }
+  .art__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 7vw, 5rem);
+    line-height: 1;
+    color: var(--gilt);
+    text-shadow: 0 -1px 0 rgb(0 0 0 / 0.7), 0 1px 0 color-mix(in srgb, var(--gilt) 35%, transparent);
+  }
+  :global(html:not(.fonts-ok)) .art__title { opacity: 0; }
+  .art__title { transition: opacity 120ms ease-out; }
+  .art__rule { width: 7rem; height: 1px; background: color-mix(in srgb, var(--gilt) 70%, transparent); }
+  .art__sub {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-style: italic;
+    font-size: 1.15rem;
+    color: color-mix(in srgb, var(--gilt) 80%, var(--leather));
+  }
+
+  /* Lật: dải gốc (sát gáy) quay trọn 180° quanh gáy. Mỗi dải con uốn thêm một góc so với dải
+     cha rồi duỗi thẳng lại: giữa chừng tấm bìa cong lên, mép phải cuộn nhiều nhất; cuối cùng mọi dải
+     con về 0°, cả tấm phẳng và úp hẳn sang trái (mặt sau bị ẩn nên biến mất gọn). */
+  @media (prefers-reduced-motion: no-preference) {
+    .leaf--root { animation: leaf-turn 1.05s cubic-bezier(0.55, 0, 0.35, 1) 0.35s both; }
+    .leaf:not(.leaf--root) { animation: leaf-bend 1.05s cubic-bezier(0.45, 0, 0.4, 1) 0.35s both; }
+  }
+  @keyframes leaf-turn {
+    to { transform: rotateY(-180deg); }
+  }
+  /* góc uốn lớn dần về phía mép phải; tổng cộng khoảng 50° lúc cong nhất, đủ thấy cong mà không cuộn tròn */
+  @keyframes leaf-bend {
+    0% { transform: rotateY(0deg); }
+    45% { transform: rotateY(calc(-6deg * var(--i) / var(--n))); }
+    100% { transform: rotateY(0deg); }
+  }
+</style>

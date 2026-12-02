@@ -1,0 +1,395 @@
+---
+// Trang Codex: ba nhóm mục, mục chưa tới lúc thì bị khóa.
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import CodexLock from '../components/CodexLock.astro';
+import WaxSeal from '../components/WaxSeal.astro';
+import { useT, fill, href, type Lang } from '../i18n';
+import { getVisibleCodex, CODEX_GROUPS, groupOf, codexUrl, codexTitle } from '../lib/codex';
+import { getVisibleChapters } from '../lib/chapters';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const entries = await getVisibleCodex();
+const chapters = await getVisibleChapters();
+const maxChapter = Math.max(0, ...chapters.map((c) => c.data.number), ...entries.map((e) => e.data.unlockAfter));
+const chapterOptions = Array.from({ length: maxChapter }, (_, i) => i + 1);
+---
+<Base lang={lang} title={t.codexTitle}>
+  <SiteHeader slot="header" lang={lang} current="codex" />
+  <!-- Màn mở đầu: dấu sáp đỏ đóng xuống sợi dây buộc, nứt dọc rồi tách đôi, mở ra hồ sơ -->
+  <div class="sealed" aria-hidden="true" data-intro>
+    <div class="sealed__veil"></div>
+    <span class="sealed__cord sealed__cord--l"></span>
+    <span class="sealed__cord sealed__cord--r"></span>
+    <div class="sealed__seal">
+      <span class="sealed__shadow"></span>
+      <span class="sealed__press"></span>
+      <div class="sealed__half sealed__half--l"><WaxSeal id="seal-l" half="left" /></div>
+      <div class="sealed__half sealed__half--r"><WaxSeal id="seal-r" half="right" /></div>
+      <div class="sealed__whole"><WaxSeal id="seal-w" /></div>
+    </div>
+  </div>
+  <div class="page">
+    <h1 class="page__title">{t.codexTitle}</h1>
+    <p class="codex-intro">{t.codexIntro}</p>
+
+    <div class="mark">
+      <label for="codex-mark">{t.codexMarkLabel}</label>
+      <span class="pick">
+      <select id="codex-mark" data-codex-mark aria-describedby="codex-mark-hint"
+        data-auto={t.codexMarkAuto} data-auto-none={t.codexMarkAutoNone}>
+        <option value="auto">{t.codexMarkAutoNone}</option>
+        <option value="0">{t.codexMarkNone}</option>
+        {chapterOptions.map((n) => <option value={String(n)}>{n}</option>)}
+      </select>
+      <svg class="pick__arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 4 L6 9 L10 4 M4 4.6 L6 7.2 L8 4.6" /></svg>
+      </span>
+      <p id="codex-mark-hint" class="mark__hint">{t.codexMarkHint}</p>
+    </div>
+
+    {entries.length === 0 && <p class="empty">{t.codexEmpty}</p>}
+
+    {CODEX_GROUPS.map((g) => {
+      const items = entries.filter((e) => groupOf(e) === g.key);
+      if (items.length === 0) return null;
+      return (
+        <section class="group" aria-labelledby={`g-${g.key}`}>
+          <h2 id={`g-${g.key}`} class="group__title">{g.label(t)}</h2>
+          <ul class="entries">
+            {items.map((e) => {
+              const locked = e.data.unlockAfter > 0;
+              const titleLang = lang === 'en' && e.data.titleEn ? 'en' : 'vi';
+              return (
+                <li class="entry" data-unlock={e.data.unlockAfter} data-locked={locked ? '' : undefined}>
+                  <a class="entry__link" href={href(lang, codexUrl(e))} data-lock-content
+                    inert={locked} aria-hidden={locked ? 'true' : undefined} lang={titleLang}>
+                    {codexTitle(e, lang)}
+                    {e.data.draft && <span class="draft-tag" lang={lang}>{t.draft}</span>}
+                  </a>
+                  {locked && (
+                    <p class="entry__lock">
+                      <span class="visually-hidden">{t.codexLockedLabel}. </span>
+                      {fill(t.codexLocked, { n: e.data.unlockAfter })}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      );
+    })}
+  </div>
+  <CodexLock />
+</Base>
+
+<script>
+  import { pageIntro } from '../scripts/page-intro';
+  pageIntro(document.querySelector<HTMLElement>('[data-intro]'), 1850);
+
+  // Công tắc "Tôi đã đọc tới chương ___"
+  type CodexApi = { autoMark: () => number; manualMark: () => number | null; apply: () => void };
+  const select = document.querySelector<HTMLSelectElement>('[data-codex-mark]');
+  const api = (window as unknown as { vkvdCodex?: CodexApi }).vkvdCodex;
+  if (select && api) {
+    const auto = api.autoMark();
+    const autoOption = select.querySelector<HTMLOptionElement>('option[value="auto"]')!;
+    autoOption.textContent =
+      auto > 0 ? (select.dataset.auto ?? '').replace('{n}', String(auto)) : (select.dataset.autoNone ?? '');
+    const manual = api.manualMark();
+    select.value = manual === null ? 'auto' : String(manual);
+    select.addEventListener('change', () => {
+      try {
+        localStorage.setItem('vkvd:codex-mark', select.value);
+      } catch {
+        // chế độ riêng tư: bỏ qua
+      }
+      api.apply();
+    });
+  }
+</script>
+
+<style>
+  /* ---------- Màn mở đầu: dấu sáp ---------- */
+  .sealed {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: hidden;
+    --seal: min(46vmin, 17rem);
+  }
+  .sealed[hidden] { display: none !important; }
+  .sealed__veil {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(closest-corner, color-mix(in srgb, var(--bg-raised) 85%, var(--ember)) 0%, var(--bg-raised) 35%, color-mix(in srgb, var(--bg) 55%, black) 120%);
+  }
+  /* sợi dây gai buộc hồ sơ, xoắn: vạch chéo lặp lại */
+  .sealed__cord {
+    position: absolute;
+    top: 50%;
+    height: 7px;
+    margin-top: -3.5px;
+    width: 50%;
+    background:
+      repeating-linear-gradient(60deg, rgb(0 0 0 / 0.35) 0 2px, transparent 2px 6px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--line-warm) 80%, white), var(--line-warm) 45%, color-mix(in srgb, var(--line-warm) 50%, black));
+    box-shadow: 0 2px 3px rgb(0 0 0 / 0.4);
+  }
+  .sealed__cord--l { left: 0; transform-origin: 0 50%; }
+  .sealed__cord--r { right: 0; transform-origin: 100% 50%; }
+  .sealed__seal {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--seal);
+    height: var(--seal);
+    margin: calc(var(--seal) / -2) 0 0 calc(var(--seal) / -2);
+  }
+  .sealed__seal > * { position: absolute; inset: 0; }
+  .sealed__shadow {
+    border-radius: 50%;
+    inset: 8%;
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.6) 70%, transparent);
+    translate: 2% 5%;
+  }
+  /* vòng sáp bị ép tràn ra lúc đóng dấu */
+  .sealed__press {
+    inset: 10%;
+    border-radius: 50%;
+    border: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
+    opacity: 0;
+  }
+  .sealed__half, .sealed__whole { will-change: transform, opacity; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sealed { display: block; animation: pi-gone 0s 1.85s forwards; }
+    .sealed__seal { animation: seal-stamp 0.42s 0.1s both; }
+    .sealed__shadow { animation: shadow-stamp 0.42s 0.1s both, fade-out 0.2s ease-out 1.12s forwards; }
+    .sealed__press { animation: press-ring 0.7s var(--ease-out) 0.5s both; }
+    .sealed__veil { animation: veil-shake 0.28s linear 0.5s, fade-out 0.6s ease-in 1.2s forwards; }
+    .sealed__whole { animation: whole-hide 0s 1.15s forwards; }
+    .sealed__whole :global(.seal__crack) { animation: crack-draw 0.3s cubic-bezier(0.6, 0, 0.3, 1) 0.85s forwards; }
+    .sealed__half--l { animation: half-left 0.75s cubic-bezier(0.5, 0, 0.75, 0.4) 1.15s forwards; }
+    .sealed__half--r { animation: half-right 0.75s cubic-bezier(0.5, 0, 0.75, 0.4) 1.15s forwards; }
+    .sealed__cord { animation: cord-pull 0.6s cubic-bezier(0.5, 0, 0.3, 1) 1.15s forwards; }
+    .page { animation: page-rise 0.7s var(--ease-out) 1.25s backwards; }
+    :global(html.pi-skip) .page { animation: none; }
+  }
+  @keyframes pi-gone { to { visibility: hidden; pointer-events: none; } }
+  @keyframes fade-out { to { opacity: 0; } }
+  /* rơi xuống nhanh dần, đập xuống hơi lún rồi nảy về */
+  @keyframes seal-stamp {
+    0% { transform: scale(2.1); opacity: 0; animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.45); }
+    20% { opacity: 1; }
+    72% { transform: scale(0.94); animation-timing-function: ease-out; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes shadow-stamp {
+    0% { transform: scale(1.5) translate(10%, 18%); opacity: 0; animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.45); }
+    72% { transform: scale(1) translate(0, 0); opacity: 1; }
+    100% { opacity: 1; }
+  }
+  @keyframes press-ring {
+    0% { opacity: 0.7; transform: scale(0.95); }
+    100% { opacity: 0; transform: scale(1.55); }
+  }
+  @keyframes veil-shake {
+    0%, 100% { translate: 0 0; }
+    25% { translate: 0 3px; }
+    55% { translate: 0 -1px; }
+    80% { translate: 0 1px; }
+  }
+  @keyframes crack-draw { to { stroke-dashoffset: 0; } }
+  @keyframes whole-hide { to { visibility: hidden; } }
+  /* hai nửa bật ra hai bên rồi rơi xuống */
+  @keyframes half-left {
+    0% { transform: none; opacity: 1; }
+    25% { transform: translate(-9%, -2%) rotate(-7deg); }
+    100% { transform: translate(-46%, 40%) rotate(-28deg); opacity: 0; }
+  }
+  @keyframes half-right {
+    0% { transform: none; opacity: 1; }
+    25% { transform: translate(9%, -1%) rotate(6deg); }
+    100% { transform: translate(44%, 46%) rotate(24deg); opacity: 0; }
+  }
+  @keyframes cord-pull { to { transform: scaleX(0); opacity: 0; } }
+  @keyframes page-rise { from { opacity: 0; transform: translateY(0.75rem); } }
+
+  .codex-intro { color: var(--text-muted); max-width: 34em; margin-top: calc(-1 * var(--space-2)); }
+
+  .mark {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    margin: var(--space-4) 0 var(--space-5);
+    padding: var(--space-2) 0;
+    border-top: 1px solid var(--line-faint);
+    border-bottom: 1px solid var(--line-faint);
+  }
+  .mark label { font-family: var(--font-display); font-size: 1.2rem; }
+  /* Hộp chọn chương: khung góc vát như các nút tấm khắc, mũi tên khắc nét đôi */
+  .pick {
+    --c: 7px;
+    --frame: var(--line-warm);
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    min-width: 15rem;
+  }
+  .pick::before,
+  .pick::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    clip-path: polygon(
+      var(--k) 0, calc(100% - var(--k)) 0, 100% var(--k), 100% calc(100% - var(--k)),
+      calc(100% - var(--k)) 100%, var(--k) 100%, 0 calc(100% - var(--k)), 0 var(--k)
+    );
+  }
+  .pick::before { --k: var(--c); inset: 0; z-index: -2; background: var(--frame); transition: background-color 320ms var(--ease-out); }
+  .pick::after { --k: calc(var(--c) - 0.6px); inset: 1px; z-index: -1; background: var(--bg-raised); }
+  .pick select {
+    flex: 1;
+    min-height: 2.9rem;
+    padding: 0 2.6rem 0 1rem;
+    background: transparent;
+    color: var(--text);
+    border: 0;
+    border-radius: 0;
+    font-family: var(--font-ui);
+    font-size: 1.1rem;
+    appearance: none;
+    cursor: pointer;
+  }
+  .pick select:focus-visible { outline: none; }
+  .pick:has(select:focus-visible) { outline: 2px solid var(--line); outline-offset: 3px; }
+  .pick option { background: var(--bg-raised); color: var(--text); }
+  .pick__arrow {
+    position: absolute;
+    right: 0.95rem;
+    top: 50%;
+    width: 0.8rem;
+    height: 0.8rem;
+    translate: 0 -50%;
+    fill: none;
+    stroke: var(--text-muted);
+    stroke-width: 1.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+    transition: stroke 320ms var(--ease-out), rotate 320ms var(--ease-out);
+  }
+  .pick:has(select:open) .pick__arrow { rotate: 180deg; }
+  @media (hover: hover) and (pointer: fine) {
+    .pick:hover { --frame: color-mix(in srgb, var(--ember) 75%, var(--bg)); }
+    .pick:hover .pick__arrow { stroke: var(--ember); }
+  }
+  /* Chrome mới cho tự vẽ cả danh sách xổ xuống: nền than, viền ấm, dòng đang chọn có vạch máu khô */
+  @supports (appearance: base-select) {
+    .pick select,
+    .pick select::picker(select) { appearance: base-select; }
+    .pick select::picker-icon { display: none; }
+    .pick select { display: flex; align-items: center; }
+    .pick select::picker(select) {
+      margin-top: 4px;
+      padding: 4px;
+      background: var(--bg-raised);
+      border: 1px solid var(--line-warm);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 1.05rem;
+      opacity: 1;
+      transition: opacity 200ms var(--ease-out), translate 260ms var(--ease-out), overlay 260ms allow-discrete, display 260ms allow-discrete;
+      translate: 0 0;
+    }
+    .pick select:not(:open)::picker(select) { opacity: 0; translate: 0 -4px; }
+    @starting-style {
+      .pick select:open::picker(select) { opacity: 0; translate: 0 -4px; }
+    }
+    .pick option {
+      min-height: 2.5rem;
+      padding: 0 0.85rem;
+      background: transparent;
+      cursor: pointer;
+    }
+    .pick option::checkmark { display: none; }
+    .pick option:checked { box-shadow: inset 3px 0 0 var(--accent); color: var(--text); }
+    .pick option:hover,
+    .pick option:focus-visible { background: color-mix(in srgb, var(--ember) 14%, var(--bg-raised)); outline: none; }
+  }
+  .mark__hint { flex-basis: 100%; font-size: 0.9rem; color: var(--text-muted); }
+
+  .group + .group { margin-top: var(--space-5); }
+  .group__title { font-size: 1.9rem; margin-bottom: var(--space-2); }
+
+  .entries { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-faint); }
+  .entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem var(--space-2);
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--line-faint);
+  }
+  .entry__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    text-decoration: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .entry__link:hover {
+      text-decoration: underline;
+      text-decoration-color: var(--line-warm);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+  }
+  .entry__lock { display: none; color: var(--text-muted); font-size: 0.95rem; }
+
+  /* Trạng thái khóa: tên mục mờ, không bấm được; hiện dòng hướng dẫn */
+  .entry[data-locked] .entry__link {
+    filter: blur(6px);
+    opacity: 0.6;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .entry[data-locked] .entry__lock { display: block; }
+
+  /* Mở khóa: chữ tan băng, từ mờ lạnh màu băng về rõ màu xương.
+     Khóa lại: đóng băng nhanh hơn. Chỉ chạy khi người đọc đổi mốc, không chạy lúc tải trang. */
+  .entry.is-thawing .entry__link { animation: thaw 1100ms var(--ease-out); }
+  .entry.is-freezing .entry__link { animation: freeze 450ms var(--ease-out); }
+  .entry.is-thawing .entry__link::after {
+    content: '';
+    position: absolute;
+    inset: -0.2em -0.4em;
+    pointer-events: none;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--line) 35%, transparent), transparent);
+    animation: thaw-mist 1100ms var(--ease-out) forwards;
+  }
+  .entry__link { position: relative; }
+  @keyframes thaw {
+    0% { filter: blur(6px); opacity: 0.6; color: var(--line); }
+    55% { filter: blur(1.5px); opacity: 0.9; color: var(--line); }
+    100% { filter: blur(0); opacity: 1; color: var(--text); }
+  }
+  @keyframes thaw-mist {
+    from { opacity: 1; transform: scale(0.9); }
+    to { opacity: 0; transform: scale(1.25); }
+  }
+  @keyframes freeze {
+    from { filter: blur(0); opacity: 1; color: var(--line); }
+    to { filter: blur(6px); opacity: 0.6; }
+  }
+  .empty { color: var(--text-muted); }
+</style>

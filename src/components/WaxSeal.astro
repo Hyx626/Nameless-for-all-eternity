@@ -1,0 +1,76 @@
+---
+// Dấu sáp đỏ: mép sáp loang không đều, vòng gờ nổi, hình đồng hồ cát ở giữa (biểu tượng của trang).
+// half="left" / "right": chỉ vẽ một nửa, cắt theo đường nứt, để hai nửa tách nhau ra được.
+// Hình dạng sinh từ số cố định nên mọi lần build đều giống nhau.
+interface Props { half?: 'left' | 'right'; id: string }
+const { half, id } = Astro.props;
+
+let x = 4242;
+const rnd = () => ((x = (x * 9301 + 49297) % 233280) / 233280);
+
+// mép sáp: 44 điểm quanh vòng tròn, bán kính lồi lõm
+let blob = '';
+for (let i = 0; i < 44; i++) {
+  const a = (i / 44) * Math.PI * 2;
+  const rr = 92 + (rnd() - 0.5) * 10 + (i % 7 === 0 ? 5 : 0);
+  blob += `${i ? 'L' : 'M'}${(Math.sin(a) * rr).toFixed(1)} ${(-Math.cos(a) * rr).toFixed(1)} `;
+}
+blob += 'Z';
+
+// đường nứt: gấp khúc từ trên xuống qua tâm
+const crack: Array<[number, number]> = [];
+for (let y = -112; y <= 112; y += 14) crack.push([(rnd() - 0.5) * 22 + (y > -20 && y < 20 ? 0 : 0), y]);
+crack[0][1] = -130;
+crack[crack.length - 1][1] = 130;
+const crackD = 'M' + crack.map(([cx, cy]) => `${cx.toFixed(1)} ${cy}`).join(' L');
+const side = half === 'left' ? -140 : 140;
+const clipD = `M${side} -130 ${crack.map(([cx, cy]) => `L${cx.toFixed(1)} ${cy}`).join(' ')} L${side} 130 Z`;
+
+// đồng hồ cát khắc nổi
+const glass = 'M-20 -36 L20 -36 L20 -31 C20 -14 5 -6 5 0 C5 6 20 14 20 31 L20 36 L-20 36 L-20 31 C-20 14 -5 6 -5 0 C-5 -6 -20 -14 -20 -31 Z';
+---
+<svg class="seal" viewBox="-120 -120 240 240" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id={`${id}-wax`} cx="38%" cy="32%" r="75%">
+      <stop offset="0" class="seal__hi" />
+      <stop offset="0.55" class="seal__mid" />
+      <stop offset="1" class="seal__lo" />
+    </radialGradient>
+    <clipPath id={id + '-blob'}><path d={blob} /></clipPath>
+    {half && <clipPath id={`${id}-clip`}><path d={clipD} /></clipPath>}
+  </defs>
+  <g clip-path={half ? `url(#${id}-clip)` : undefined}>
+    <path d={blob} fill={`url(#${id}-wax)`} class="seal__edge" />
+    <circle r="66" class="seal__ring" />
+    <circle r="58" class="seal__ring seal__ring--in" />
+    {Array.from({ length: 24 }, (_, i) => {
+      const a = (i / 24) * Math.PI * 2;
+      return <circle cx={(Math.sin(a) * 62).toFixed(1)} cy={(-Math.cos(a) * 62).toFixed(1)} r="1.6" class="seal__dot" />;
+    })}
+    <path d={glass} class="seal__glass" />
+    <path d="M-12 -26 L12 -26 M-3 6 L3 6 L12 28 L-12 28 Z" class="seal__sand" />
+  </g>
+  {!half && <path d={crackD} pathLength="1" class="seal__crack" clip-path={'url(#' + id + '-blob)'} />}
+</svg>
+
+<style>
+  .seal { display: block; width: 100%; height: 100%; overflow: visible; }
+  .seal__hi { stop-color: color-mix(in srgb, var(--accent) 78%, #b0704c); }
+  .seal__mid { stop-color: color-mix(in srgb, var(--accent-deep) 80%, var(--accent)); }
+  .seal__lo { stop-color: color-mix(in srgb, var(--accent-deep) 55%, black); }
+  .seal__edge { stroke: rgb(0 0 0 / 0.35); stroke-width: 1.5; }
+  /* gờ nổi: viền sáng phía trên, tối phía dưới */
+  .seal__ring { fill: none; stroke: rgb(0 0 0 / 0.38); stroke-width: 3; }
+  .seal__ring--in { stroke: color-mix(in srgb, var(--accent) 60%, #f0a070); stroke-width: 1; opacity: 0.55; }
+  .seal__dot { fill: rgb(0 0 0 / 0.3); }
+  .seal__glass { fill: rgb(0 0 0 / 0.22); stroke: color-mix(in srgb, var(--accent) 55%, #f0a070); stroke-width: 1.2; opacity: 0.85; }
+  .seal__sand { fill: rgb(0 0 0 / 0.3); stroke: rgb(0 0 0 / 0.35); stroke-width: 1.4; }
+  .seal__crack {
+    fill: none;
+    stroke: #120806;
+    stroke-width: 2.2;
+    stroke-linejoin: miter;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+</style>

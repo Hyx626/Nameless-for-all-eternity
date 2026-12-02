@@ -1,0 +1,27 @@
+---
+// Nút chuyển ngôn ngữ giao diện: dẫn tới cùng trang ở ngôn ngữ còn lại.
+import { useT, alternatePath, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang: _lang } = Astro.props;
+const alt = alternatePath(Astro.url.pathname);
+const other = useT(alt.lang);
+---
+<a class="lang-switch" href={alt.path} hreflang={alt.lang} lang={alt.lang}>
+  {other.langName}
+</a>
+
+<style>
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.25rem;
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lang-switch:hover { color: var(--text); text-decoration: underline; text-decoration-color: var(--line-warm); }
+  }
+</style>

@@ -1,0 +1,349 @@
+---
+// Tranh khắc trang chủ: mặt hồ đóng băng lúc chiều tà, rặng thông, đồi xa, một xưởng gỗ nhỏ bên bờ.
+// Vẽ theo lối tranh khắc đồng thế kỷ 17: chỉ có nét, đậm nhạt bằng mật độ gạch bóng.
+// Mọi nét được sinh bằng code với hạt giống cố định, nên mỗi lần build ra đúng một bức như nhau.
+// Chỉ để trang trí: aria-hidden.
+
+const W = 1000;
+const H = 560;
+const HORIZON = 300;
+const SUN = { x: 380, y: HORIZON, r: 44 };
+// Nền tối: trăng tròn treo trên chỗ mặt trời lặn
+const MOON = { x: 380, y: HORIZON - 130, r: 40 };
+const MOON_DROP = HORIZON - MOON.y + MOON.r + 32;
+const SUN_DROP = SUN.r + 70;
+
+let seed = 1717;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const f = (n: number) => n.toFixed(1);
+
+// ---------- Bầu trời: gạch ngang, càng lên cao càng dày (trời tối dần), hở một quầng quanh mặt trời ----------
+let skyFar = '';
+let skyNear = '';
+for (let y = 70; y < HORIZON - 4; ) {
+  const t = y / HORIZON; // 0 ở đỉnh, 1 ở chân trời
+  let x = rnd() * 20;
+  while (x < W) {
+    const len = 30 + rnd() * 120;
+    const x2 = Math.min(W, x + len);
+    // cắt đoạn ở phần nằm trong quầng sáng
+    const halo = SUN.r * 2.1 + 40 * (1 - t);
+    const dy = y - SUN.y;
+    const reach = halo * halo - dy * dy;
+    const pieces: Array<[number, number]> = [];
+    if (reach > 0) {
+      const half = Math.sqrt(reach);
+      const a = SUN.x - half;
+      const b = SUN.x + half;
+      if (x < a) pieces.push([x, Math.min(x2, a)]);
+      if (x2 > b) pieces.push([Math.max(x, b), x2]);
+    } else pieces.push([x, x2]);
+    for (const [p, q] of pieces) {
+      if (q - p < 3) continue;
+      // nét dao khắc hơi lượn, không thẳng tắp như dòng quét màn hình
+      const sag = (rnd() - 0.5) * 2.4;
+      const d = ` M${f(p)} ${f(y)} Q${f((p + q) / 2)} ${f(y + sag)} ${f(q)} ${f(y + sag * 0.3)}`;
+      if (Math.hypot(((p + q) / 2 - SUN.x) * 0.55, y - SUN.y) < 190) skyNear += d;
+      else skyFar += d;
+    }
+    x = x2 + 8 + rnd() * 30;
+  }
+  y += 6.5 + t * t * 7 + rnd() * 1.5;
+}
+
+// ---------- Mặt trời lặn: nửa vầng, vài vòng cung, tia ngắn ----------
+let sun = `M${SUN.x - SUN.r} ${SUN.y} A${SUN.r} ${SUN.r} 0 0 1 ${SUN.x + SUN.r} ${SUN.y}`;
+for (const k of [0.62, 0.32]) {
+  const r = SUN.r * k;
+  sun += ` M${f(SUN.x - r)} ${SUN.y} A${f(r)} ${f(r)} 0 0 1 ${f(SUN.x + r)} ${SUN.y}`;
+}
+let rays = '';
+for (let i = 0; i < 17; i++) {
+  const a = Math.PI + (i / 16) * Math.PI;
+  const r1 = SUN.r + 10 + (i % 2) * 6;
+  const r2 = r1 + 14 + (i % 3) * 9;
+  rays += ` M${f(SUN.x + Math.cos(a) * r1)} ${f(SUN.y + Math.sin(a) * r1)} L${f(SUN.x + Math.cos(a) * r2)} ${f(SUN.y + Math.sin(a) * r2)}`;
+}
+
+// ---------- Đồi: hai lớp sống núi, tô bằng gạch chéo cắt theo hình đồi ----------
+function ridge(base: number, amp: number, phase: number, freq: number) {
+  const pts: Array<[number, number]> = [];
+  for (let x = 0; x <= W; x += 10) {
+    const h =
+      Math.sin(x * freq + phase) * amp +
+      Math.sin(x * freq * 2.7 + phase * 1.9) * amp * 0.35 +
+      Math.sin(x * freq * 6.1 + phase) * amp * 0.12;
+    pts.push([x, base - Math.max(0, h + amp * 0.6)]);
+  }
+  return pts;
+}
+const farHill = ridge(HORIZON, 26, 1.2, 0.006);
+const nearHill = ridge(HORIZON, 44, 4.1, 0.0042).map(([x, y]) => [x, x > 560 ? y : HORIZON - (HORIZON - y) * Math.max(0, (x - 380) / 180)] as [number, number]);
+const shape = (pts: Array<[number, number]>) => `M0 ${HORIZON} ` + pts.map(([x, y]) => `L${x} ${f(y)}`).join(' ') + ` L${W} ${HORIZON} Z`;
+const line = (pts: Array<[number, number]>) => 'M' + pts.map(([x, y]) => `${x} ${f(y)}`).join(' L');
+
+function hatch(step: number, slope: number, jitter = 0) {
+  let d = '';
+  for (let x = -200; x < W + 200; x += step + rnd() * jitter) {
+    d += ` M${f(x)} ${HORIZON + 2} L${f(x + slope * 120)} ${HORIZON - 118}`;
+  }
+  return d;
+}
+const farHatch = hatch(7, 0.8, 2);
+const nearHatch = hatch(4.2, 0.55, 1) + hatch(9, -0.7, 2);
+
+// ---------- Rặng thông trên sống đồi gần ----------
+let pines = '';
+for (let i = 0; i < nearHill.length; i++) {
+  const [x, y] = nearHill[i];
+  if (x < 590 || y > HORIZON - 6 || rnd() < 0.25) continue;
+  for (let k = 0; k < 2; k++) {
+    const px = x + rnd() * 8;
+    const h = 12 + rnd() * 18;
+    const top = y - h + 3;
+    pines += ` M${f(px)} ${f(y + 3)} V${f(top)}`;
+    const tiers = 4 + Math.floor(h / 7);
+    for (let j = 1; j <= tiers; j++) {
+      const ty = top + (j / tiers) * (h - 3);
+      const w = (j / tiers) * (h * 0.32);
+      pines += ` M${f(px - w)} ${f(ty + 1.5)} L${f(px)} ${f(ty - 2)} L${f(px + w)} ${f(ty + 1.5)}`;
+    }
+  }
+}
+
+// ---------- Mặt hồ đóng băng: gạch ngang thưa, cột phản chiếu mặt trời, các vết nứt ----------
+const SHORE = 468;
+let ice = '';
+let glint = '';
+for (let y = HORIZON + 5; y < SHORE; ) {
+  const t = (y - HORIZON) / (SHORE - HORIZON);
+  let x = rnd() * 40;
+  while (x < W) {
+    const len = 30 + rnd() * 140 * (1 - t * 0.5);
+    const x2 = Math.min(W, x + len);
+    // cột phản chiếu: dưới mặt trời, nét ngắn màu nắng
+    const col = 26 + t * 60;
+    if (Math.abs((x + x2) / 2 - SUN.x) < col) {
+      const mid = Math.max(x, SUN.x - col);
+      const end = Math.min(x2, SUN.x + col);
+      for (let g = mid; g < end - 4; g += 10 + rnd() * 16) {
+        glint += ` M${f(g)} ${f(y)} H${f(Math.min(end, g + 3 + rnd() * 9))}`;
+      }
+    } else {
+      ice += ` M${f(x)} ${f(y)} H${f(x2)}`;
+    }
+    x = x2 + 8 + rnd() * 26;
+  }
+  y += 5 + t * 9;
+}
+
+function crack(x: number, y: number, dx: number, dy: number, steps: number) {
+  // chia mỗi bước thành 3 đoạn ngắn gấp khúc, thỉnh thoảng tách một nhánh nhỏ
+  let d = `M${f(x)} ${f(y)}`;
+  let branches = '';
+  for (let i = 0; i < steps * 3; i++) {
+    x += (dx / 3) * (0.5 + rnd());
+    y += (dy / 3) * (0.5 + rnd()) + (rnd() - 0.5) * 5;
+    d += ` L${f(x)} ${f(y)}`;
+    if (rnd() < 0.18) {
+      const bl = 6 + rnd() * 14;
+      const side = rnd() < 0.5 ? -1 : 1;
+      branches += ` M${f(x)} ${f(y)} L${f(x + bl * 0.6)} ${f(y + side * bl * 0.5)} L${f(x + bl)} ${f(y + side * bl * 0.45 + (rnd() - 0.5) * 4)}`;
+    }
+  }
+  return d + branches;
+}
+const cracks = [
+  crack(0, 392, 38, 3, 14),
+  crack(140, 404, 30, -6, 6),
+  crack(330, 452, 36, -8, 9),
+  crack(600, 388, 26, 4, 5),
+].join(' ');
+
+// ---------- Bờ gần: dải đất gạch chéo hai chiều, lau sậy ----------
+const shoreEdge: Array<[number, number]> = [];
+for (let x = 0; x <= W; x += 20) {
+  shoreEdge.push([x, SHORE + Math.sin(x * 0.012) * 10 + Math.sin(x * 0.041) * 4 - (x > 760 ? (x - 760) * 0.12 : 0)]);
+}
+const shoreShape = `M0 ${H} ` + shoreEdge.map(([x, y]) => `L${x} ${f(y)}`).join(' ') + ` L${W} ${H} Z`;
+let shoreHatch = '';
+for (let x = -300; x < W + 300; x += 5) shoreHatch += ` M${x} ${H} L${x + 110} ${SHORE - 60}`;
+for (let x = -300; x < W + 300; x += 9) shoreHatch += ` M${x} ${H} L${x - 110} ${SHORE - 60}`;
+
+let reeds = '';
+for (let i = 0; i < 46; i++) {
+  const x = 40 + rnd() * 700;
+  const [, ey] = shoreEdge[Math.min(shoreEdge.length - 1, Math.round(x / 20))];
+  const h = 14 + rnd() * 30;
+  const bend = (rnd() - 0.3) * 10;
+  reeds += ` M${f(x)} ${f(ey + 6)} Q${f(x + bend * 0.3)} ${f(ey - h * 0.5)} ${f(x + bend)} ${f(ey - h)}`;
+}
+
+// ---------- Xưởng gỗ nhỏ bên bờ phải, khói bếp ----------
+const hx = 842;
+const hy = 452;
+const house =
+  `M${hx} ${hy} V${hy - 30} H${hx + 58} V${hy}` + // tường
+  ` M${hx - 6} ${hy - 28} L${hx + 22} ${hy - 52} L${hx + 64} ${hy - 30}` + // mái
+  ` M${hx + 22} ${hy - 52} L${hx + 50} ${hy - 50}` +
+  ` M${hx + 44} ${hy - 44} V${hy - 62} H${hx + 51} V${hy - 40}` + // ống khói
+  ` M${hx + 8} ${hy} V${hy - 18} H${hx + 20} V${hy}` + // cửa
+  ` M${hx + 32} ${hy - 20} H${hx + 46} V${hy - 10} H${hx + 32} Z`; // cửa sổ
+let houseHatch = '';
+for (let y = hy - 28; y < hy; y += 3) houseHatch += ` M${hx + 1} ${y} H${hx + 7} M${hx + 21} ${y} H${hx + 31} M${hx + 47} ${y} H${hx + 57}`;
+for (let x = hx; x < hx + 62; x += 4) houseHatch += ` M${x} ${f(hy - 30 + (x - hx) * 0.05)} L${x + 6} ${hy - 37}`;
+const smoke = `M${hx + 47} ${hy - 64} C${hx + 40} ${hy - 84} ${hx + 60} ${hy - 96} ${hx + 50} ${hy - 116} C${hx + 42} ${hy - 132} ${hx + 64} ${hy - 146} ${hx + 58} ${hy - 168}`;
+---
+<svg class="engraving" data-engraving data-moon-drop={MOON_DROP} data-sun-drop={SUN_DROP} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="eng-far"><path d={shape(farHill)} /></clipPath>
+    <clipPath id="eng-near"><path d={shape(nearHill)} /></clipPath>
+    <clipPath id="eng-shore"><path d={shoreShape} /></clipPath>
+    <!-- bầu trời phía trên chân trời: trăng và mặt trời lặn xuống dưới đường này thì khuất -->
+    <clipPath id="eng-sky"><rect x="0" y="-200" width={W} height={HORIZON + 200} /></clipPath>
+  </defs>
+
+  <g class="eng-ink" opacity="0.45"><path d={skyFar} stroke-width="0.6" /></g>
+  <g class="eng-fire" opacity="0.7"><path d={skyNear} stroke-width="0.7" /></g>
+
+  <!-- trăng (chỉ hiện ở nền tối): vành, bóng gạch chéo phía tối, vài miệng hố, hai quầng mờ -->
+  <g clip-path="url(#eng-sky)">
+  <g class="eng-moon" data-moon>
+    <clipPath id="eng-moon-clip"><circle cx={MOON.x} cy={MOON.y} r={MOON.r} /></clipPath>
+    <circle cx={MOON.x} cy={MOON.y} r={MOON.r + 22} class="eng-moon__glow" />
+    <circle cx={MOON.x} cy={MOON.y} r={MOON.r + 14} fill="none" stroke-width="0.5" stroke-dasharray="1.5 4" opacity="0.6" />
+    <circle cx={MOON.x} cy={MOON.y} r={MOON.r + 30} fill="none" stroke-width="0.4" stroke-dasharray="1 6" opacity="0.4" />
+    <circle cx={MOON.x} cy={MOON.y} r={MOON.r} class="eng-moon__face" stroke-width="1" />
+    <g clip-path="url(#eng-moon-clip)" stroke-width="0.55" opacity="0.7">
+      {Array.from({ length: 21 }, (_, i) => {
+        const y = MOON.y - MOON.r + 2 + i * 3.8;
+        const x0 = MOON.x + MOON.r * 0.25 + Math.sin(i * 1.7) * 3;
+        return <path d={`M${x0.toFixed(1)} ${y.toFixed(1)} L${MOON.x + MOON.r} ${(y - 3).toFixed(1)}`} />;
+      })}
+    </g>
+    <circle cx={MOON.x - 12} cy={MOON.y - 10} r="6.5" fill="none" stroke-width="0.6" />
+    <circle cx={MOON.x + 5} cy={MOON.y + 14} r="4.2" fill="none" stroke-width="0.6" />
+    <circle cx={MOON.x - 17} cy={MOON.y + 12} r="2.6" fill="none" stroke-width="0.5" />
+  </g>
+
+  <g class="eng-ember eng-sun" data-sun>
+    <path d={sun} />
+    <path d={rays} stroke-width="0.8" />
+  </g>
+  </g>
+
+  <g class="eng-ink" clip-path="url(#eng-far)"><path d={farHatch} stroke-width="0.6" /></g>
+  <path class="eng-ink" d={line(farHill)} stroke-width="0.9" />
+  <g class="eng-ink eng-strong" clip-path="url(#eng-near)"><path d={nearHatch} stroke-width="0.6" /></g>
+  <path class="eng-ink eng-strong" d={line(nearHill)} stroke-width="1" />
+  <path class="eng-ink eng-strong" d={pines} stroke-width="0.8" />
+
+  <path class="eng-ink" d={`M0 ${HORIZON} H${W}`} stroke-width="0.9" />
+  <path class="eng-blood" d={ice} stroke-width="0.8" />
+  <path class="eng-ember" d={glint} stroke-width="0.8" opacity="0.8" />
+  <path class="eng-ice" d={cracks} stroke-width="0.9" />
+
+  <g class="eng-ink eng-strong" clip-path="url(#eng-shore)"><path d={shoreHatch} stroke-width="0.6" /></g>
+  <path class="eng-ink eng-strong" d={line(shoreEdge)} stroke-width="1.1" />
+  <path class="eng-ink" d={reeds} stroke-width="0.7" />
+
+  <path class="eng-ink eng-strong" d={house} stroke-width="1.1" />
+  <path class="eng-ink" d={houseHatch} stroke-width="0.5" />
+  <path class="eng-ink eng-faint eng-smoke" d={smoke} stroke-width="0.9" />
+</svg>
+
+<script>
+  // Đổi nền trên trang chủ: thân đang treo trên trời (trăng hay mặt trời) lặn xuống dưới chân trời,
+  // nền đổi, rồi thân kia mọc lên. Nút đổi nền (ThemeToggle) gọi hai hàm dưới đây nếu có.
+  type Theme = string;
+  const svg = document.querySelector<SVGSVGElement>('[data-engraving]');
+  if (svg) {
+    const bodies = {
+      moon: { el: svg.querySelector<SVGGElement>('[data-moon]')!, drop: Number(svg.dataset.moonDrop) },
+      sun: { el: svg.querySelector<SVGGElement>('[data-sun]')!, drop: Number(svg.dataset.sunDrop) },
+    };
+    const bodyOf = (theme: Theme) => (theme === 'dark' ? bodies.moon : bodies.sun);
+    const otherOf = (theme: Theme) => (theme === 'dark' ? bodies.sun : bodies.moon);
+    // xóa mọi chuyển động cũ còn bám trên một thân, để nó về đúng chỗ
+    const clear = (el: Element) => el.getAnimations().forEach((x) => x.cancel());
+
+    (window as unknown as { vkvdCelestial: unknown }).vkvdCelestial = {
+      /** lặn: chìm dần, nhanh dần về cuối như bị chân trời nuốt */
+      set(theme: Theme): Promise<unknown> {
+        const b = bodyOf(theme);
+        clear(b.el);
+        return b.el.animate(
+          [{ transform: 'translateY(0px)' }, { transform: `translateY(${b.drop}px)` }],
+          { duration: 750, easing: 'cubic-bezier(0.5, 0, 0.75, 0.35)', fill: 'forwards' },
+        ).finished;
+      },
+      /** mọc: gọi ngay khi vừa đổi nền; thân mới nằm sẵn dưới chân trời, chờ một chút rồi nhô lên, chậm dần ở cuối */
+      rise(theme: Theme, delay: number): Promise<unknown> {
+        const b = bodyOf(theme);
+        clear(b.el);
+        const a = b.el.animate(
+          [{ transform: `translateY(${b.drop}px)` }, { transform: 'translateY(0px)' }],
+          { duration: 1100, delay, easing: 'cubic-bezier(0.2, 0.7, 0.25, 1)', fill: 'backwards' },
+        );
+        // thân vừa lặn trả về chỗ cũ (lúc này nó đang bị ẩn theo nền, nên không thấy nhảy)
+        const done = () => clear(otherOf(theme).el);
+        a.finished.then(done, done);
+        return a.finished;
+      },
+    };
+  }
+</script>
+
+<style>
+  .engraving {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: min(68vw, 72rem);
+    height: min(76svh, 42rem);
+    pointer-events: none;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 0.75;
+    opacity: 0.62;
+    /* mép trái và mép trên tan vào nền, để tranh không đè lên tên truyện */
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 34%), linear-gradient(to bottom, transparent, #000 22%);
+    mask-image: linear-gradient(to right, transparent, #000 34%), linear-gradient(to bottom, transparent, #000 22%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  .eng-ink { stroke: color-mix(in srgb, var(--text) 42%, var(--bg)); }
+  .eng-strong { stroke: color-mix(in srgb, var(--text) 55%, var(--bg)); }
+  .eng-faint { opacity: 0.7; }
+  .eng-ember { stroke: var(--ember); }
+  /* mặt trời ở nền giấy, trăng ở nền tối */
+  .eng-moon { display: none; stroke: color-mix(in srgb, var(--text) 92%, var(--ember)); fill: none; }
+  .eng-moon__glow { fill: color-mix(in srgb, var(--text) 9%, transparent); stroke: none; }
+  .eng-moon__face { fill: color-mix(in srgb, var(--text) 16%, transparent); }
+  :global(html[data-theme='dark']) .eng-moon { display: inline; }
+  :global(html[data-theme='dark']) .eng-sun { display: none; }
+  /* trời cháy: cam lửa pha máu; mặt hồ: đỏ máu khô */
+  .eng-fire { stroke: color-mix(in srgb, #d0743a 70%, var(--accent)); }
+  .eng-blood { stroke: color-mix(in srgb, var(--accent) 80%, var(--bg)); opacity: 0.85; }
+  .eng-ice { stroke: var(--line); opacity: 0.7; }
+
+  /* Điện thoại: tranh nằm dưới đáy, nhạt hơn để chữ và nút vẫn rõ */
+  @media (max-width: 48rem) {
+    .engraving {
+      width: 100%;
+      height: 58svh;
+      opacity: 0.32;
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%);
+      mask-image: linear-gradient(to bottom, transparent, #000 30%);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .eng-smoke { animation: smoke-sway 9s ease-in-out infinite alternate; transform-origin: 889px 388px; }
+  }
+  @keyframes smoke-sway {
+    from { transform: skewX(-4deg); }
+    to { transform: skewX(5deg); }
+  }
+</style>

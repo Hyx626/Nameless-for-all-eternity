@@ -1,0 +1,220 @@
+---
+// Bình luận cuối chương, dùng Giscus (lưu bình luận trong GitHub Discussions).
+//
+// Cấu hình nằm trong .env (xem .env.example và README). Thiếu một trong bốn giá trị thì
+// không tải gì từ bên ngoài, chỉ hiện dòng báo bình luận chưa mở.
+//
+// Riêng tư: khung Giscus (giscus.app) chỉ được tải khi người đọc cuộn tới gần phần bình luận
+// hoặc bấm mở nó, không tải sẵn lúc mở trang.
+//
+// Hai chế độ đọc:
+//   - cuộn: phần bình luận nằm ngay dưới chương
+//   - lật trang: bình luận mở trong một bảng phủ toàn màn hình (nút "Bình luận" ở trang cuối)
+import { useT, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  /** Mã chủ đề trên GitHub Discussions; hai giao diện vi/en dùng chung một chủ đề cho mỗi chương. */
+  term: string;
+}
+const { lang, term } = Astro.props;
+const t = useT(lang);
+
+const cfg = {
+  repo: import.meta.env.PUBLIC_GISCUS_REPO,
+  repoId: import.meta.env.PUBLIC_GISCUS_REPO_ID,
+  category: import.meta.env.PUBLIC_GISCUS_CATEGORY,
+  categoryId: import.meta.env.PUBLIC_GISCUS_CATEGORY_ID,
+};
+const enabled = Object.values(cfg).every((v) => typeof v === 'string' && v.trim() !== '');
+---
+<section id="binh-luan" class="comments" aria-labelledby="comments-title">
+  <h2 id="comments-title" class="comments__title">{t.commentsTitle}</h2>
+  {enabled ? (
+    <>
+      <p class="comments__note">{t.commentsNote}</p>
+      <div
+        class="comments__host"
+        data-comments-host
+        data-repo={cfg.repo}
+        data-repo-id={cfg.repoId}
+        data-category={cfg.category}
+        data-category-id={cfg.categoryId}
+        data-term={term}
+        data-lang={lang}
+      >
+        <div class="giscus"></div>
+      </div>
+    </>
+  ) : (
+    <p class="comments__off">{t.commentsOff}</p>
+  )}
+</section>
+
+<dialog class="comments-sheet" data-comments-sheet aria-labelledby="comments-sheet-title">
+  <div class="comments-sheet__inner">
+    <div class="comments-sheet__head">
+      <h2 id="comments-sheet-title">{t.commentsTitle}</h2>
+      <button type="button" class="comments-sheet__close" data-comments-close>{t.settingsClose}</button>
+    </div>
+    <div data-comments-slot></div>
+  </div>
+</dialog>
+
+<script>
+  const section = document.getElementById('binh-luan')!;
+  const sheet = document.querySelector<HTMLDialogElement>('[data-comments-sheet]')!;
+  const slot = sheet.querySelector<HTMLElement>('[data-comments-slot]')!;
+  const root = document.documentElement;
+  const isPaged = () => root.dataset.mode === 'page';
+
+  // Nội dung bình luận (khung Giscus hoặc dòng "chưa mở") chuyển qua lại giữa hai chỗ
+  const body = [...section.children].filter((el) => el.id !== 'comments-title') as HTMLElement[];
+  const host = section.querySelector<HTMLElement>('[data-comments-host]');
+
+  const giscusTheme = () => (root.dataset.theme === 'dark' ? 'transparent_dark' : 'light');
+
+  let loaded = false;
+  function load() {
+    if (!host || loaded) return;
+    loaded = true;
+    const d = host.dataset;
+    const s = document.createElement('script');
+    s.src = 'https://giscus.app/client.js';
+    s.async = true;
+    s.crossOrigin = 'anonymous';
+    const attrs: Record<string, string> = {
+      'data-repo': d.repo!,
+      'data-repo-id': d.repoId!,
+      'data-category': d.category!,
+      'data-category-id': d.categoryId!,
+      'data-mapping': 'specific',
+      'data-term': d.term!,
+      'data-strict': '1',
+      'data-reactions-enabled': '1',
+      'data-emit-metadata': '0',
+      'data-input-position': 'top',
+      'data-theme': giscusTheme(),
+      'data-lang': d.lang!,
+      'data-loading': 'lazy',
+    };
+    for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
+    host.append(s);
+  }
+
+  /** Đổi nền đọc thì đổi luôn giao diện khung Giscus cho hợp. */
+  function syncTheme() {
+    const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+    frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme: giscusTheme() } } }, 'https://giscus.app');
+  }
+
+  function moveBody(to: HTMLElement) {
+    if (body[0]?.parentElement !== to) to.append(...body);
+  }
+
+  // Chế độ cuộn: tải Giscus khi người đọc cuộn tới gần cuối chương
+  if (host && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!isPaged() && entries.some((e) => e.isIntersecting)) {
+          load();
+          io.disconnect();
+        }
+      },
+      { rootMargin: '600px 0px' },
+    );
+    io.observe(section);
+  } else if (host) {
+    load();
+  }
+
+  // Chế độ lật trang: nút "Bình luận" ở trang cuối mở bảng phủ
+  document.addEventListener('click', (e) => {
+    const link = (e.target as HTMLElement).closest('[data-comments-open]');
+    if (!link || !isPaged()) return; // chế độ cuộn: để link #binh-luan cuộn xuống như thường
+    e.preventDefault();
+    moveBody(slot);
+    load();
+    sheet.showModal();
+  });
+  sheet.querySelector('[data-comments-close]')!.addEventListener('click', () => sheet.close());
+  sheet.addEventListener('click', (e) => {
+    if (e.target === sheet) sheet.close();
+  });
+  sheet.addEventListener('close', () => moveBody(section));
+
+  document.addEventListener('reader:settings', () => {
+    if (!isPaged() && sheet.open) sheet.close();
+    syncTheme();
+  });
+</script>
+
+<style>
+  .comments {
+    max-width: calc(var(--measure) + 2 * var(--gutter));
+    margin: 0 auto;
+    padding: var(--space-4) var(--gutter) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line-faint);
+    font-size: calc(var(--prose-base) * var(--prose-scale));
+  }
+  /* Chế độ lật trang: phần này nằm trong bảng phủ, không hiện dưới trang */
+  :global(html[data-mode='page']) .comments { display: none; }
+
+  .comments__title { font-size: 1.6em; margin-bottom: 0.5rem; }
+  .comments__note,
+  .comments__off {
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: 0.85em;
+  }
+  .comments__note { margin-bottom: var(--space-3); }
+  .comments__host { min-height: 6rem; }
+
+  .comments-sheet {
+    width: min(44rem, 100vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0 auto;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    border: 0;
+    border-inline: 1px solid var(--line-faint);
+    overscroll-behavior: contain;
+  }
+  .comments-sheet::backdrop { background: rgb(10 8 6 / 0.55); }
+  .comments-sheet__inner {
+    padding: calc(var(--space-2) + env(safe-area-inset-top, 0px)) var(--gutter)
+      calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+    font-size: calc(var(--prose-base) * var(--prose-scale));
+  }
+  .comments-sheet__head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-2) 0;
+    margin-bottom: var(--space-2);
+    background: var(--bg);
+    border-bottom: 1px solid var(--line-faint);
+  }
+  .comments-sheet__head h2 { font-size: 1.5em; }
+  .comments-sheet__close {
+    min-height: 2.75rem;
+    padding: 0 0.85rem;
+    background: transparent;
+    border: 1px solid var(--line-faint);
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .comments-sheet__close:active { color: var(--text); }
+  @media (hover: hover) and (pointer: fine) {
+    .comments-sheet__close:hover { color: var(--text); border-color: var(--text-muted); }
+  }
+</style>

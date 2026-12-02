@@ -1,0 +1,338 @@
+---
+import { useT, fill, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const t = useT(Astro.props.lang);
+
+const sizes = [1, 2, 3, 4, 5];
+const groups = [
+  { name: 'mode', legend: t.settingsMode, options: [['scroll', t.modeScroll], ['page', t.modePage]], hint: t.pageHint },
+  { name: 'font', legend: t.settingsFont, options: [['serif', t.fontSerif], ['sans', t.fontSans], ['old', t.fontOld]] },
+  { name: 'theme', legend: t.settingsTheme, options: [['dark', t.themeDark], ['paper', t.themePaper], ['light', t.themeLight]] },
+  { name: 'width', cls: 'fs-width', legend: t.settingsWidth, options: [['narrow', t.widthNarrow], ['medium', t.widthMedium], ['wide', t.widthWide]] },
+];
+// Nhóm thứ hai, tách bằng một đường kẻ: không đổi chữ, chỉ đổi cảm giác khi dùng trang
+const extras = [
+  { name: 'sound', legend: t.settingsSound, options: [['off', t.optOff], ['on', t.optOn]], hint: t.soundHint },
+  // con trỏ chỉ có nghĩa trên máy có chuột, nên ẩn trên màn hình cảm ứng
+  { name: 'cursor', cls: 'fs-cursor', legend: t.settingsCursor, options: [['on', t.cursorStory], ['off', t.cursorPlain]] },
+];
+---
+<button type="button" class="settings-toggle" aria-haspopup="dialog" aria-controls="reader-settings" data-settings-open>
+  <span aria-hidden="true">Aa</span>
+  <span class="visually-hidden">{t.settingsOpen}</span>
+</button>
+
+<dialog id="reader-settings" class="settings" aria-labelledby="reader-settings-title">
+  <form method="dialog" class="settings__form" data-settings-form>
+    <div class="settings__head">
+      <h2 id="reader-settings-title">{t.settingsTitle}</h2>
+      <button type="submit" class="settings__close">{t.settingsClose}</button>
+    </div>
+
+    <fieldset>
+      <legend>{t.settingsSize}</legend>
+      <div class="seg seg--size" data-seg>
+        <span class="seg__thumb" aria-hidden="true"></span>
+        {sizes.map((n) => (
+          <label>
+            <input type="radio" name="size" value={String(n)} />
+            <span aria-hidden="true" style={`font-size: ${0.78 + n * 0.12}rem`}>A</span>
+            <span class="visually-hidden">{fill(t.settingsSizeLevel, { n })}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    {[groups, extras].map((list, i) => [i === 1 && <hr class="settings__rule" />, ...list.map((g) => (
+      <fieldset class={g.cls}>
+        <legend>{g.legend}</legend>
+        <div class="seg" data-seg>
+          <span class="seg__thumb" aria-hidden="true"></span>
+          {g.options.map(([value, label]) => (
+            <label>
+              <input type="radio" name={g.name} value={value} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </div>
+        {g.hint && <p class={`settings__hint settings__hint--${g.name}`}>{g.hint}</p>}
+      </fieldset>
+    ))])}
+  </form>
+</dialog>
+
+<script>
+  import { loadSettings, saveSettings, applySettings, type Settings } from '../scripts/storage';
+
+  const dialog = document.getElementById('reader-settings') as HTMLDialogElement;
+  const form = dialog.querySelector<HTMLFormElement>('[data-settings-form]')!;
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-settings-open]')!;
+
+  let settings = loadSettings();
+
+  function syncForm() {
+    for (const [name, value] of Object.entries(settings)) {
+      const input = form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${value}"]`);
+      if (input) input.checked = true;
+    }
+  }
+
+  // Ô chọn trượt: mỗi hàng có một "thumb" nằm dưới các ô, trượt tới ô đang chọn.
+  // Đặt vị trí bằng --x và --w (đo từ ô thật), CSS lo phần chuyển động.
+  function placeThumb(seg: HTMLElement, animate: boolean) {
+    const thumb = seg.querySelector<HTMLElement>('.seg__thumb');
+    const label = seg.querySelector<HTMLInputElement>('input:checked')?.closest('label');
+    if (!thumb || !label) return;
+    if (!animate) thumb.classList.add('is-instant');
+    thumb.style.setProperty('--x', `${label.offsetLeft}px`);
+    thumb.style.setProperty('--w', `${label.offsetWidth}px`);
+    thumb.classList.add('is-placed');
+    if (!animate) {
+      void thumb.offsetWidth;
+      thumb.classList.remove('is-instant');
+    }
+  }
+  const placeAll = (animate: boolean) =>
+    form.querySelectorAll<HTMLElement>('[data-seg]').forEach((seg) => placeThumb(seg, animate));
+  form.classList.add('has-thumbs');
+
+  form.addEventListener('change', (e) => {
+    const input = e.target as HTMLInputElement;
+    const value = input.name === 'size' ? Number(input.value) : input.value;
+    settings = { ...settings, [input.name]: value } as Settings;
+    applySettings(settings);
+    saveSettings(settings);
+    const seg = input.closest<HTMLElement>('[data-seg]');
+    if (seg) placeThumb(seg, true);
+  });
+
+  openBtn.addEventListener('click', () => {
+    syncForm();
+    dialog.showModal();
+    placeAll(false);
+  });
+  window.addEventListener('resize', () => {
+    if (dialog.open) placeAll(false);
+  });
+
+  // Điện thoại, chế độ cuộn: nút Aa nổi đè lên chữ, nên ẩn đi khi cuộn xuống đọc tiếp
+  // và hiện lại khi cuộn lên (hoặc khi tới cuối chương).
+  let lastY = window.scrollY;
+  window.addEventListener(
+    'scroll',
+    () => {
+      const y = window.scrollY;
+      const dy = y - lastY;
+      if (Math.abs(dy) < 6) return;
+      lastY = y;
+      const atEnd = window.innerHeight + y >= document.documentElement.scrollHeight - 40;
+      const tuck = document.documentElement.dataset.mode !== 'page' && dy > 0 && y > 80 && !atEnd;
+      openBtn.classList.toggle('is-tucked', tuck);
+    },
+    { passive: true },
+  );
+  document.addEventListener('reader:settings', () => openBtn.classList.remove('is-tucked'));
+
+  // Bấm ra ngoài bảng thì đóng
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+</script>
+
+<style>
+  /* Viền trong bảng dùng tông ấm pha từ màu chữ, thay cho xanh băng.
+     Lựa chọn đang chọn: viền và nền phớt màu máu khô. */
+  .settings,
+  .settings-toggle {
+    --warm-line: color-mix(in srgb, var(--text) 14%, var(--bg-raised));
+    --warm-line-strong: color-mix(in srgb, var(--text) 30%, var(--bg-raised));
+    --pick-line: color-mix(in srgb, var(--accent) 95%, var(--bg-raised));
+    --pick-bg: color-mix(in srgb, var(--accent-deep) var(--pick-strength, 16%), var(--bg-raised));
+  }
+
+  .settings-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.6rem;
+    background: transparent;
+    border: 1px solid var(--warm-line-strong);
+    font-family: var(--font-ui);
+    font-size: 1.25rem;
+    font-style: italic;
+    cursor: pointer;
+    transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
+  }
+  .settings-toggle:active { background: var(--bg-raised); }
+
+  /* Chế độ cuộn: nút nổi cố định ở góc dưới phải, để cuộn tới đâu cũng chỉnh được
+     (chế độ lật trang thì nằm yên trên thanh đầu trang, xem prose.css) */
+  .settings-toggle {
+    position: fixed;
+    right: calc(var(--gutter) + env(safe-area-inset-right, 0px));
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    z-index: 20;
+    background: var(--bg-raised);
+    transition: transform 240ms var(--ease), opacity 240ms var(--ease), border-color 160ms var(--ease);
+  }
+  /* Điện thoại: nút đè lên chữ, nên giấu đi khi đang cuộn xuống đọc */
+  @media (max-width: 47.99rem) {
+    .settings-toggle.is-tucked:not(:focus-visible) {
+      transform: translateY(calc(100% + 1.5rem + env(safe-area-inset-bottom, 0px)));
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .settings-toggle:hover { border-color: var(--text-muted); }
+  }
+
+  .settings {
+    width: min(26rem, 100vw - 2 * var(--gutter));
+    max-height: 100dvh;
+    margin: auto var(--gutter) auto auto;
+    padding: 0;
+    background: var(--bg-raised);
+    color: var(--text);
+    border: 1px solid var(--warm-line-strong);
+    /* đường viền đôi mảnh bên trong, như khung một tờ hồ sơ cũ */
+    box-shadow: inset 0 0 0 5px var(--bg-raised), inset 0 0 0 6px var(--warm-line);
+    font-family: var(--font-ui);
+    overscroll-behavior: contain;
+  }
+  .settings::backdrop { background: rgb(10 8 6 / 0.35); }
+
+  /* Điện thoại: bảng trượt lên từ đáy màn hình */
+  @media (max-width: 47.99rem) {
+    .settings {
+      width: 100%;
+      max-width: none;
+      margin: auto 0 0;
+      border-width: 1px 0 0;
+      box-shadow: none;
+    }
+    .settings__form { padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px)); }
+  }
+
+  .settings[open] { animation: settings-in var(--slow) var(--ease); }
+  @keyframes settings-in {
+    from { opacity: 0; }
+  }
+
+  .settings__form { padding: var(--space-3) calc(var(--space-3) + 0.25rem); display: grid; gap: var(--space-3); }
+  .settings__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--warm-line);
+  }
+  .settings__head h2 { font-size: 1.5rem; }
+  .settings__close {
+    min-height: 2.75rem;
+    padding: 0 0.85rem;
+    background: transparent;
+    border: 1px solid var(--warm-line);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: border-color 160ms var(--ease), color 160ms var(--ease);
+  }
+  .settings__close:active { color: var(--text); }
+
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: 0.55rem; color: var(--text-muted); font-size: 0.9rem; }
+
+  /* Các ô lựa chọn tách rời nhau, mỗi ô một viền mảnh */
+  .seg { display: flex; gap: 0.375rem; }
+  .seg label {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0 0.4rem;
+    border: 1px solid var(--warm-line);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.95rem;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: border-color 160ms var(--ease), background-color 160ms var(--ease), color 160ms var(--ease);
+  }
+  .seg input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .seg--size span[aria-hidden] { font-family: var(--font-ui); line-height: 1; }
+  .seg label:active { background: var(--pick-bg); }
+  .seg label:has(input:checked) {
+    border-color: var(--pick-line);
+    background: var(--pick-bg);
+    color: var(--text);
+    /* gạch màu máu khô dưới đáy ô: nhận ra ô đang chọn kể cả khi nền phớt rất nhạt */
+    box-shadow: inset 0 -3px 0 var(--pick-line);
+  }
+  /* ---- Ô chọn trượt (chỉ khi có JS; không có JS thì ô đang chọn tự tô như cũ) ----
+     Thumb mang nền, viền và gạch đáy màu máu khô; ô đang chọn trong suốt để lộ thumb. */
+  .seg { position: relative; }
+  .seg label { z-index: 1; }
+  .seg__thumb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: var(--w, 0);
+    transform: translateX(var(--x, 0));
+    border: 1px solid var(--pick-line);
+    background: var(--pick-bg);
+    box-shadow: inset 0 -3px 0 var(--pick-line);
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      transform 420ms var(--ease-out),
+      width 420ms var(--ease-out),
+      opacity 200ms var(--ease);
+  }
+  .seg__thumb.is-placed { opacity: 1; }
+  .seg__thumb.is-instant { transition: none; }
+  /* Đổi nền làm tắt mọi chuyển động một khung hình (xem global.css); riêng thumb vẫn trượt */
+  :global(html.theme-switching) .seg__thumb:not(.is-instant) {
+    transition: transform 420ms var(--ease-out), width 420ms var(--ease-out) !important;
+  }
+  .has-thumbs .seg label:has(input:checked) {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  /* chữ ô vừa chọn: ấn xuống một chút rồi về */
+  .has-thumbs .seg label:has(input:checked) > span { animation: pick-press 320ms var(--ease-out); }
+  @keyframes pick-press {
+    40% { transform: translateY(1px) scale(0.96); }
+  }
+  .seg label > span { display: inline-block; }
+
+  .settings__rule { margin: 0; border: 0; border-top: 1px solid var(--warm-line); }
+
+  .settings__hint { margin: 0.5rem 0 0; color: var(--text-muted); font-size: 0.85rem; line-height: 1.45; }
+  /* Chỉ hiện gợi ý lật trang khi đang chọn chế độ lật trang */
+  fieldset:not(:has(input[value='page']:checked)) .settings__hint--mode { display: none; }
+  /* Màn hình hẹp: cột chữ đã chiếm hết bề ngang, chỉnh độ rộng không có tác dụng */
+  @media (max-width: 40rem) { .fs-width { display: none; } }
+  /* Màn hình cảm ứng không có con trỏ chuột */
+  @media not ((hover: hover) and (pointer: fine)) { .fs-cursor { display: none; } }
+  .seg label:has(input:focus-visible) { outline: 2px solid var(--line); outline-offset: 2px; z-index: 1; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .seg label:hover { border-color: var(--warm-line-strong); color: var(--text); }
+    .seg label:has(input:checked):hover { border-color: var(--pick-line); }
+    .settings__close:hover { border-color: var(--warm-line-strong); color: var(--text); }
+  }
+</style>

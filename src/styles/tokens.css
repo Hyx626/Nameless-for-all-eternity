@@ -1,0 +1,111 @@
+/* Token màu, chữ, khoảng cách. Ba nền đổi bằng thuộc tính data-theme trên <html>. */
+@import '@fontsource-variable/grenze-gotisch/index.css';
+@import '@fontsource-variable/eb-garamond/index.css';
+@import '@fontsource-variable/eb-garamond/wght-italic.css';
+@import '@fontsource-variable/literata/index.css';
+@import '@fontsource-variable/literata/wght-italic.css';
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/400-italic.css';
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1a1714;          /* than */
+  --bg-raised: #221e1a;   /* than nổi */
+  --text: #d9cfbe;        /* xương */
+  --text-muted: #9c9283;  /* tro */
+  --line: #8fa3ad;        /* băng */
+  --line-faint: #3a322b;  /* đường kẻ phân cách: nâu tro ấm */
+  --line-warm: #6b5d4e;   /* đường kẻ đậm hơn: viền nút, gạch chân link */
+  --accent: #a8463c;      /* máu nét: đồ họa nhỏ */
+  --accent-deep: #7a2620; /* máu khô: mảng trang trí */
+  --ember: #b87a45;       /* nắng chiều tà: ánh sáng hắt, lúc rê chuột */
+  --glow-strength: 1;
+}
+
+:root[data-theme='paper'] {
+  color-scheme: light;
+  --bg: #e6dac1;
+  --bg-raised: #ddd0b4;
+  --text: #33281d;
+  --text-muted: #5f4e3b;
+  --line: #5c6e77;
+  --line-faint: #c7b795;
+  --line-warm: #9a8463;
+  --accent: #8e2f26;
+  --accent-deep: #8e2f26;
+  --ember: #87542a;
+  --glow-strength: 0.55;
+  --pick-strength: 8%; /* nền ô đang chọn trong bảng cài đặt */
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #ecebe7;
+  --bg-raised: #e2e0da;
+  --text: #1f1c19;
+  --text-muted: #5e5850;
+  --line: #56656d;
+  --line-faint: #cfc8bc;
+  --line-warm: #9c9082;
+  --accent: #8e2f26;
+  --accent-deep: #8e2f26;
+  --ember: #80502a;
+  --glow-strength: 0.45;
+  --pick-strength: 8%; /* nền ô đang chọn trong bảng cài đặt */
+}
+
+:root {
+  /* Tiêu đề: chữ gô-tích thời in sách đầu tiên. Giao diện: Garamond, mặt chữ in của thế kỷ 16–17.
+     Thân chương giữ Literata cho dễ đọc; Garamond là tùy chọn "Cổ" trong bảng cài đặt. */
+  --font-display: 'Grenze Gotisch Variable', 'Times New Roman', serif;
+  --font-ui: 'EB Garamond Variable', Garamond, 'Times New Roman', serif;
+  --font-book: 'Literata Variable', 'Times New Roman', serif;
+  --font-sans: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif;
+
+  /* Thân bài: 19px trên điện thoại, 20px từ 48rem trở lên; nhân với mức cỡ chữ */
+  --prose-base: 1.1875rem;
+  --prose-scale: 1;
+  --prose-font: var(--font-book);
+  --prose-line: 1.72;
+  --measure: 34em;
+
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+  --space-6: 6.5rem;
+
+  --gutter: clamp(1.25rem, 5vw, 3rem);
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --slow: 380ms;
+  /* chậm dần mạnh về cuối: hợp với vật nặng đang dừng lại */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 48rem) {
+  :root { --prose-base: 1.25rem; }
+}
+
+/* Cài đặt đọc */
+:root[data-size='1'] { --prose-scale: 0.86; }
+:root[data-size='2'] { --prose-scale: 0.93; }
+:root[data-size='3'] { --prose-scale: 1; }
+:root[data-size='4'] { --prose-scale: 1.1; }
+:root[data-size='5'] { --prose-scale: 1.22; }
+:root[data-font='sans'] { --prose-font: var(--font-sans); --prose-line: 1.66; }
+/* Garamond có mắt chữ nhỏ hơn Literata: phóng lên để cùng cỡ đọc */
+:root[data-font='old'] { --prose-font: var(--font-ui); --prose-line: 1.68; --prose-adjust: 0.5; }
+:root[data-width='narrow'] { --measure: 29em; }
+:root[data-width='wide'] { --measure: 37em; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --slow: 0ms; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

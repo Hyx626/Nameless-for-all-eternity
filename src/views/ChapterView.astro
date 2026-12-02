@@ -1,0 +1,375 @@
+---
+// Trang đọc một chương. Dùng chung cho /chuong/N/ (tiếng Việt) và /en/chuong/N/ (giao diện tiếng Anh).
+// Nội dung chương luôn là tiếng Việt.
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ReaderSettings from '../components/ReaderSettings.astro';
+import LangSwitch from '../components/LangSwitch.astro';
+import Comments from '../components/Comments.astro';
+import { useT, fill, href, type Lang } from '../i18n';
+import { chapterUrl, chapterTitle, type Chapter } from '../lib/chapters';
+import '../styles/prose.css';
+
+interface Props {
+  lang: Lang;
+  chapter: Chapter;
+  prev?: Chapter;
+  next?: Chapter;
+}
+const { lang, chapter, prev, next } = Astro.props;
+const t = useT(lang);
+const { Content } = await render(chapter);
+const { number, titleVi, titleEn, draft, warnings } = chapter.data;
+const label = fill(t.chapter, { n: number });
+---
+<Base lang={lang} title={`${label}: ${chapterTitle(chapter, lang)}`} bodyClass="reader">
+  <Fragment slot="header">
+    <div class="progress" role="progressbar" aria-label={t.readingProgress} aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="progress__bar" data-progress></div>
+    </div>
+    <header class="reader-bar">
+      <a class="reader-bar__back" href={href(lang, '/muc-luc/')}>
+        <span aria-hidden="true">‹</span> {t.navContents}
+      </a>
+      <div class="reader-bar__tools">
+        <LangSwitch lang={lang} />
+        <ReaderSettings lang={lang} />
+      </div>
+    </header>
+  </Fragment>
+
+  <!-- Màn mở đầu: trong bóng tối một ngọn nến bùng cháy, ánh sáng loang ra rồi hiện trang chương.
+       Chỉ chạy khi vào chương từ trang khác (trang chủ, mục lục...), không chạy khi chuyển giữa các chương. -->
+  <div class="candle" aria-hidden="true" data-intro>
+    <div class="candle__dark"></div>
+    <div class="candle__glow"></div>
+    <div class="candle__stick">
+      <svg viewBox="0 0 60 170" focusable="false">
+        <defs>
+          <radialGradient id="flame-fill" cx="50%" cy="70%" r="65%">
+            <stop offset="0" stop-color="#fff1c8" />
+            <stop offset="0.35" stop-color="#f2b25c" />
+            <stop offset="0.75" stop-color="#c8602a" />
+            <stop offset="1" stop-color="#7a2620" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="wax-fill" x1="0" x2="1">
+            <stop offset="0" stop-color="#6b5d4e" />
+            <stop offset="0.45" stop-color="#d9cfbe" />
+            <stop offset="1" stop-color="#8a7c6a" />
+          </linearGradient>
+        </defs>
+        <g class="candle__flame">
+          <path d="M30 6 C37 26 44 40 42 53 C40 63 35 69 30 69 C25 69 20 63 18 53 C16 40 23 26 30 6 Z" fill="url(#flame-fill)" />
+          <path d="M30 40 C33 48 35 54 34 59 C33 64 31 66 30 66 C29 66 27 64 26 59 C25 54 27 48 30 40 Z" fill="#5a6a8a" opacity="0.55" />
+        </g>
+        <path d="M30 62 L30 74" stroke="#1a1410" stroke-width="2" stroke-linecap="round" />
+        <path d="M17 74 C17 71 22 70 30 70 C38 70 43 71 43 74 L43 170 L17 170 Z" fill="url(#wax-fill)" />
+        <path d="M22 73 C21 80 23 86 22 94 C21 99 25 99 25 94 C25 88 24 80 26 73 Z" fill="#e6dcc8" opacity="0.8" />
+      </svg>
+    </div>
+  </div>
+  <script is:inline>
+    (function () {
+      var el = document.querySelector('[data-intro]');
+      if (!el) return;
+      try {
+        var nav = window.navigation;
+        var from = nav && nav.activation && nav.activation.from;
+        var url = from ? from.url : document.referrer;
+        if (url && /\/chuong\/\d+\/?$/.test(new URL(url).pathname)) { el.remove(); return; }
+      } catch (e) {}
+      document.documentElement.classList.add('pi-candle');
+    })();
+  </script>
+
+  <!-- .pager/.flow: ở chế độ cuộn chỉ là khối thường; ở chế độ lật trang, .flow được chia cột thành từng trang. -->
+  <div class="pager" data-pager>
+  <div class="flow" data-flow>
+  <article class="chapter" data-chapter={number} lang="vi">
+    <header class="chapter__head">
+      <p class="chapter__number" lang={lang}>
+        {label}{draft && <span class="draft-tag">{t.draft}</span>}
+      </p>
+      <h1 class="chapter__title">{titleVi}</h1>
+      {lang === 'en' && titleEn && <p class="chapter__title-en" lang="en">{titleEn}</p>}
+      {t.chapterInVietnamese && <p class="chapter__lang-note" lang={lang}>{t.chapterInVietnamese}</p>}
+    </header>
+    {warnings.length > 0 && (
+      <aside class="cw" data-cw={number} aria-label={t.cwLabel} lang={lang}>
+        <p class="cw__title">{t.cwTitle}</p>
+        <ul class="cw__list" lang="vi">{warnings.map((w) => <li>{w}</li>)}</ul>
+        <button type="button" class="btn" data-cw-ok>{t.cwOk}</button>
+      </aside>
+      <script is:inline>
+        // Đã bấm "Tôi hiểu" ở chương này lần trước: ẩn ngay khi tải, không chớp
+        try {
+          var cw = document.currentScript.previousElementSibling;
+          var seen = JSON.parse(localStorage.getItem('vkvd:cw') || '{}');
+          if (seen[cw.dataset.cw]) cw.hidden = true;
+        } catch (e) {}
+      </script>
+    )}
+    <div class="prose">
+      <Content />
+    </div>
+    <p class="chapter-end" data-chapter-end lang={lang}>
+      <span class="chapter-end__mark" aria-hidden="true"></span>
+      {fill(t.endOfChapter, { n: number })}
+    </p>
+  </article>
+
+  <nav class="chapter-nav" aria-label={t.chapterNav}>
+    {prev && (
+      <a href={href(lang, chapterUrl(prev.data.number))} rel="prev" data-prev class="chapter-nav__link">
+        <span class="chapter-nav__dir">{t.prevChapter}</span>
+        <span class="chapter-nav__title" lang={lang === 'en' && prev.data.titleEn ? 'en' : 'vi'}>{chapterTitle(prev, lang)}</span>
+      </a>
+    )}
+    {next ? (
+      <a href={href(lang, chapterUrl(next.data.number))} rel="next" data-next class="chapter-nav__link chapter-nav__link--next">
+        <span class="chapter-nav__dir">{t.nextChapter}</span>
+        <span class="chapter-nav__title" lang={lang === 'en' && next.data.titleEn ? 'en' : 'vi'}>{chapterTitle(next, lang)}</span>
+      </a>
+    ) : (
+      <p class="chapter-nav__end">
+        {t.endOfStory} <a href={href(lang, '/muc-luc/')}>{t.backToContents}</a>
+      </p>
+    )}
+    <a href="#binh-luan" class="chapter-nav__comments" data-comments-open>{t.commentsLink}</a>
+  </nav>
+  </div>
+  </div>
+
+  <Comments lang={lang} term={`chuong-${number}`} />
+
+  <!-- Thanh lật trang: chỉ hiện ở chế độ lật trang -->
+  <div slot="after" class="pagebar" data-pagebar>
+    <button type="button" class="pagebar__btn" data-page-prev aria-label={t.pagePrev}>
+      <span aria-hidden="true">‹</span>
+    </button>
+    <p class="pagebar__count" data-page-count data-template={t.pageOf} aria-live="polite"></p>
+    <button type="button" class="pagebar__btn" data-page-next aria-label={t.pageNext}>
+      <span aria-hidden="true">›</span>
+    </button>
+  </div>
+
+  <div slot="after" class="resume" data-resume hidden role="region" aria-live="polite" aria-labelledby="resume-text">
+    <p id="resume-text" data-resume-text data-template={t.resumeAsk}></p>
+    <div class="resume__actions">
+      <button type="button" class="btn" data-resume-yes>{t.resumeYes}</button>
+      <button type="button" class="btn btn--quiet" data-resume-no>{t.resumeNo}</button>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import '../scripts/reading';
+  import { pageIntro } from '../scripts/page-intro';
+  pageIntro(document.querySelector<HTMLElement>('[data-intro]'), 2100);
+</script>
+
+<style>
+  /* ---------- Màn mở đầu: ngọn nến ---------- */
+  .candle {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: hidden;
+  }
+  .candle[hidden] { display: none !important; }
+  .candle__dark { position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 35%, #050302); }
+  /* quầng sáng ấm: vòng tròn lớn, phóng to dần từ ngọn nến */
+  .candle__glow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 80vmax;
+    height: 80vmax;
+    margin: -40vmax 0 0 -40vmax;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, #f2b25c 46%, transparent), color-mix(in srgb, #c8602a 20%, transparent) 45%, transparent);
+    transform: scale(0.12);
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  .candle__stick {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 3.2rem;
+    margin: -4.6rem 0 0 -1.6rem;
+    will-change: transform, opacity;
+  }
+  .candle__stick svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .candle__flame { transform-origin: 30px 68px; transform-box: view-box; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.pi-candle) .candle { display: block; animation: pi-gone 0s 2.1s forwards; }
+    .candle__flame { animation: flame-ignite 0.5s cubic-bezier(0.2, 0.8, 0.3, 1.4) 0.3s both, flame-flicker 0.32s ease-in-out 0.8s infinite alternate; }
+    .candle__glow { animation: glow-small 0.5s ease-out 0.35s both, glow-spread 1.15s cubic-bezier(0.5, 0, 0.3, 1) 0.95s forwards; }
+    .candle__dark { animation: fade-out 0.9s ease-in 1.15s forwards; }
+    .candle__stick { animation: stick-leave 0.7s ease-in 1.2s forwards; }
+    /* chữ hiện dần như được ánh nến rọi tới */
+    :global(html.pi-candle) .chapter { animation: lit-in 1s var(--ease-out) 1.3s backwards; }
+    /* bản sao nội dung dùng để vẽ tờ giấy đang lật (flip.ts) không được chạy lại hiệu ứng này */
+    :global(.flip__flow) .chapter { animation: none !important; }
+    :global(html.pi-skip) .chapter { animation: none !important; }
+  }
+  @keyframes pi-gone { to { visibility: hidden; pointer-events: none; } }
+  @keyframes fade-out { to { opacity: 0; } }
+  /* bùng lên cao quá cỡ rồi co về */
+  @keyframes flame-ignite {
+    0% { transform: scale(0.05, 0.1); opacity: 0; }
+    55% { transform: scale(1.15, 1.45); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes flame-flicker {
+    0% { transform: scale(1, 1) skewX(0deg); }
+    40% { transform: scale(0.96, 1.06) skewX(-2deg); }
+    100% { transform: scale(1.03, 0.95) skewX(2deg); }
+  }
+  @keyframes glow-small { to { opacity: 1; transform: scale(0.26); } }
+  @keyframes glow-spread {
+    from { opacity: 1; transform: scale(0.26); }
+    to { opacity: 0; transform: scale(2.6); }
+  }
+  @keyframes stick-leave { to { opacity: 0; transform: translateY(-1.5rem) scale(0.9); } }
+  @keyframes lit-in { from { opacity: 0; } }
+
+  .progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 2px;
+    z-index: 30;
+    pointer-events: none;
+  }
+  .progress__bar {
+    height: 100%;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .reader-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(var(--space-2) + env(safe-area-inset-top, 0px)) var(--gutter) 0;
+  }
+  .reader-bar__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 2.75rem;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .reader-bar__back:hover { color: var(--text); }
+  }
+
+  .reader-bar__tools { display: flex; align-items: center; gap: var(--space-2); }
+
+  .chapter { padding: 0 var(--gutter); }
+  .chapter__title-en {
+    margin-top: 0.75rem;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 1.35em;
+    color: var(--text-muted);
+  }
+  .chapter__lang-note {
+    margin-top: 1.5rem;
+    font-family: var(--font-ui);
+    font-size: 0.8em;
+    color: var(--text-muted);
+  }
+  .chapter__head {
+    max-width: var(--measure);
+    margin: 0 auto;
+    padding: clamp(4rem, 18vh, 9rem) 0 clamp(2.5rem, 8vh, 4.5rem);
+    font-size: calc(var(--prose-base) * var(--prose-scale));
+  }
+  .chapter__number {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    color: var(--text-muted);
+    margin-bottom: 0.6rem;
+  }
+  .chapter__title {
+    font-size: clamp(2.8rem, 12vw, 4.75rem);
+    line-height: 0.95;
+  }
+
+  .cw {
+    max-width: var(--measure);
+    margin: 0 auto 2.5em;
+    padding: 1.1em 1.25em 1.25em;
+    background: var(--bg-raised);
+    border: 1px solid var(--line-faint);
+    font-size: calc(var(--prose-base) * var(--prose-scale));
+    break-inside: avoid;
+  }
+  .cw[hidden] { display: none; }
+  .cw :global(.btn), .resume :global(.btn) { --fill: var(--bg-raised); }
+  .cw__title { font-family: var(--font-ui); font-size: 0.85em; color: var(--text-muted); margin-bottom: 0.4em; }
+  .cw__list { margin: 0 0 1em; padding-left: 1.2em; }
+  .cw__list li + li { margin-top: 0.2em; }
+
+  .chapter-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+    max-width: calc(var(--measure) + 2 * var(--gutter));
+    margin: var(--space-6) auto 0;
+    padding: var(--space-4) var(--gutter) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line-faint);
+    font-size: calc(var(--prose-base) * var(--prose-scale));
+  }
+  .chapter-nav__link {
+    display: grid;
+    align-content: start;
+    gap: 0.2rem;
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+  .chapter-nav__link--next { text-align: right; grid-column: 2; }
+  .chapter-nav__dir { color: var(--text-muted); font-size: 0.85em; }
+  .chapter-nav__title { font-family: var(--font-display); font-size: 1.3em; line-height: 1.1; }
+  .chapter-nav__end { grid-column: 1 / -1; color: var(--text-muted); }
+  .chapter-nav__comments {
+    grid-column: 1 / -1;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--text-muted);
+    font-size: 0.9em;
+  }
+  /* Chế độ cuộn: phần bình luận đã nằm ngay bên dưới, không cần link này */
+  :global(html:not([data-mode='page'])) .chapter-nav__comments { display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .chapter-nav__comments:hover { color: var(--text); }
+  }
+
+  .resume {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 25;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-2) var(--gutter) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+    background: var(--bg-raised);
+    border-top: 1px solid var(--line-warm);
+    animation: resume-in var(--slow) var(--ease);
+  }
+  .resume[hidden] { display: none; }
+  .resume__actions { display: flex; gap: var(--space-1); }
+  @keyframes resume-in { from { opacity: 0; } }
+</style>

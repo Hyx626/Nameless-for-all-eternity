@@ -1,0 +1,93 @@
+---
+import LangSwitch from './LangSwitch.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { useT, href, type Lang } from '../i18n';
+interface Props { lang: Lang; current?: 'contents' | 'codex' | 'map' }
+const { lang, current } = Astro.props;
+const t = useT(lang);
+const links = [
+  { key: 'contents', path: '/muc-luc/', label: t.navContents },
+  { key: 'codex', path: '/codex/', label: t.navCodex },
+  { key: 'map', path: '/ban-do/', label: t.navMap },
+] as const;
+---
+<header class="site-header">
+  <a class="site-header__brand" href={href(lang, '/')} lang="vi">{t.siteTitle}</a>
+  <nav aria-label={t.mainNav}>
+    {links.map((l) => (
+      <a href={href(lang, l.path)} aria-current={current === l.key ? 'page' : undefined}>
+        <svg class="nav__glass" viewBox="0 0 10 16" aria-hidden="true" focusable="false">
+          <path d="M1.5 1.5 H8.5 M1.5 14.5 H8.5 M2.3 1.5 C2.3 5 5 6.6 5 8 C5 9.4 2.3 11 2.3 14.5 M7.7 1.5 C7.7 5 5 6.6 5 8 C5 9.4 7.7 11 7.7 14.5" />
+          <path class="nav__sand" d="M3.2 14 C3.8 12.2 6.2 12.2 6.8 14 Z M4.6 4.6 H5.4 L5 6.4 Z" />
+        </svg>
+        <span>{l.label}</span>
+      </a>
+    ))}
+  </nav>
+  <div class="site-header__tools">
+    <LangSwitch lang={lang} />
+    <ThemeToggle lang={lang} />
+  </div>
+</header>
+
+<style>
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-3);
+    padding: calc(var(--space-1) + env(safe-area-inset-top, 0px)) var(--gutter) var(--space-1);
+    border-bottom: 1px solid var(--line-faint);
+  }
+  .site-header__brand {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    text-decoration: none;
+    margin-right: auto;
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+  }
+  .site-header__tools { display: flex; align-items: center; gap: 0.25rem; }
+  nav { display: flex; gap: var(--space-2) var(--space-3); }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+  /* Trang hiện tại: một đồng hồ cát nhỏ màu máu nét đứng trước tên, thay cho gạch chân */
+  nav a { gap: 0.4em; transition: color 320ms var(--ease-out); }
+  .nav__glass {
+    width: 0.62em;
+    height: 1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    display: none;
+  }
+  .nav__sand { fill: currentColor; stroke: none; }
+  nav a[aria-current='page'] { color: var(--text); }
+  nav a[aria-current='page'] .nav__glass { display: block; color: var(--accent); }
+  /* Gạch mảnh màu nắng chiều mọc ra từ trái khi rê chuột */
+  nav a > span { background: linear-gradient(var(--ember), var(--ember)) 0 100% / 0 1px no-repeat; padding-bottom: 2px; transition: background-size 420ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    nav a:hover { color: var(--text); }
+    nav a:not([aria-current='page']):hover > span { background-size: 100% 1px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    nav a[aria-current='page'] .nav__glass { animation: glass-turn 900ms var(--ease-out) both; }
+  }
+  @keyframes glass-turn {
+    from { transform: rotate(-180deg); opacity: 0; }
+    to { transform: rotate(0); opacity: 1; }
+  }
+  /* Điện thoại: tên truyện một hàng, điều hướng một hàng bên dưới */
+  @media (max-width: 34rem) {
+    .site-header__brand { flex-basis: calc(100% - 6rem); }
+    nav { order: 3; flex-basis: 100%; }
+  }
+</style>

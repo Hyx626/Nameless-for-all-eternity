@@ -1,0 +1,327 @@
+@import './tokens.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-optical-sizing: auto;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.05;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p { margin: 0; }
+
+a {
+  color: inherit;
+  text-decoration-color: var(--line-warm);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+a, button, [role='button'], summary { touch-action: manipulation; }
+
+button {
+  font: inherit;
+  color: inherit;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input, select, textarea { font-size: 16px; }
+
+:focus-visible {
+  outline: 2px solid var(--line);
+  outline-offset: 3px;
+  border-radius: 1px;
+}
+
+::selection { background: var(--accent-deep); color: #f1e9dc; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip {
+  position: absolute;
+  left: var(--gutter);
+  top: -4rem;
+  z-index: 50;
+  padding: 0.6rem 0.9rem;
+  background: var(--bg-raised);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+.skip:focus { top: 0.75rem; }
+
+/* Nút cơ bản: họ hàng nhỏ của tấm khắc. Góc vát, một viền, không bóng.
+   ::before là viền, ::after là mặt nút (lùi 1px, góc vát nhỏ lại 0,6px). */
+.btn {
+  --c: 7px;
+  --frame: var(--line-warm);
+  --fill: var(--bg);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.35rem;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 1.0625rem;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  transition: transform 140ms var(--ease-out);
+}
+.btn::before,
+.btn::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  clip-path: polygon(
+    var(--k) 0, calc(100% - var(--k)) 0, 100% var(--k), 100% calc(100% - var(--k)),
+    calc(100% - var(--k)) 100%, var(--k) 100%, 0 calc(100% - var(--k)), 0 var(--k)
+  );
+}
+.btn::before { --k: var(--c); inset: 0; z-index: -2; background: var(--frame); transition: background-color 320ms var(--ease-out); }
+.btn::after { --k: calc(var(--c) - 0.6px); inset: 1px; z-index: -1; background: var(--fill); transition: background-color 320ms var(--ease-out); }
+.btn:active { transform: scale(0.97) translateY(1px); --fill: var(--bg-raised); }
+.btn:focus-visible { outline-offset: 3px; }
+.btn--quiet { --frame: color-mix(in srgb, var(--text) 22%, var(--bg)); color: var(--text-muted); }
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { --frame: color-mix(in srgb, var(--ember) 75%, var(--bg)); --fill: color-mix(in srgb, var(--ember) 7%, var(--bg-raised)); }
+  .btn--quiet:hover { color: var(--text); }
+  a:hover { text-decoration-color: currentColor; }
+}
+
+.draft-tag {
+  display: inline-block;
+  margin-left: 0.6em;
+  padding: 0 0.45em;
+  border: 1px dashed var(--text-muted);
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  line-height: 1.6;
+  vertical-align: 0.2em;
+}
+
+/* Khung trang trong (mục lục, 404…) */
+.page {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--space-4) var(--gutter) var(--space-6);
+}
+.page__title {
+  font-size: clamp(2.4rem, 9vw, 3.6rem);
+  margin-bottom: var(--space-4);
+}
+
+/* <main> chỉ nhận focus để làm đích cho link "Vào thẳng nội dung"; không cần viền cả khối */
+main:focus { outline: none; }
+
+/* Đổi giao diện: tắt chuyển động một khung hình để màu đổi cùng lúc, không chớp từng phần */
+html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after { transition: none !important; }
+
+/* ---------- Tấm khắc: nút góc vát, viền đôi, như tấm gỗ hay đồng khắc thời 1600–1750 ----------
+   Dùng component Plaque.astro. Các lớp, từ dưới lên:
+     ::before        viền ngoài
+     ::after         mặt nút
+     .plaque__rule   đường khắc chìm bên trong (viền thứ hai)
+     .plaque__glow   ánh nắng chiều hắt từ đáy, hiện khi rê chuột
+   Góc vát làm bằng clip-path; mỗi lớp lùi vào trong thì góc vát nhỏ lại tương ứng
+   (lùi d px thì bớt d × 0,586 px) để các đường chéo giữ đều nét. */
+.plaque {
+  --c: 11px;
+  --frame: color-mix(in srgb, var(--text) 32%, var(--bg));
+  --rule: color-mix(in srgb, var(--text) 13%, var(--bg-raised));
+  --fill: var(--bg-raised);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 3.1rem;
+  padding: 0.7rem 1.75rem;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 1.0625rem;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  transition: transform 140ms var(--ease-out);
+}
+.plaque::before,
+.plaque::after,
+.plaque__rule,
+.plaque__rule::after,
+.plaque__glow {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  clip-path: polygon(
+    var(--k) 0, calc(100% - var(--k)) 0, 100% var(--k), 100% calc(100% - var(--k)),
+    calc(100% - var(--k)) 100%, var(--k) 100%, 0 calc(100% - var(--k)), 0 var(--k)
+  );
+}
+.plaque::before {
+  --k: var(--c);
+  inset: 0;
+  z-index: -4;
+  background: var(--frame);
+  transition: background-color 420ms var(--ease-out);
+}
+.plaque::after {
+  --k: calc(var(--c) - 0.6px);
+  inset: 1px;
+  z-index: -3;
+  background: var(--fill);
+}
+.plaque__rule {
+  --k: calc(var(--c) - 2.9px);
+  inset: 5px;
+  z-index: -2;
+  background: var(--rule);
+  transition: background-color 420ms var(--ease-out);
+}
+.plaque__rule::after {
+  --k: calc(var(--c) - 3.5px);
+  inset: 1px;
+  background: var(--fill);
+}
+.plaque__glow {
+  --k: calc(var(--c) - 0.6px);
+  inset: 1px;
+  z-index: -1;
+  background: radial-gradient(130% 95% at 50% 135%, color-mix(in srgb, var(--ember) 34%, transparent), transparent 72%);
+  opacity: 0;
+  transition: opacity 520ms var(--ease-out);
+}
+.plaque__icon {
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+  color: var(--text-muted);
+  transition: color 420ms var(--ease-out);
+}
+.plaque:active { transform: scale(0.975) translateY(1px); }
+.plaque:active .plaque__glow { opacity: 1; }
+.plaque:focus-visible { outline-offset: 4px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .plaque:hover { --frame: color-mix(in srgb, var(--ember) 75%, var(--bg)); --rule: color-mix(in srgb, var(--ember) 28%, var(--bg-raised)); }
+  .plaque:hover .plaque__glow { opacity: 1; }
+  .plaque:hover .plaque__icon { color: var(--ember); }
+}
+
+/* Tấm nhỏ: dùng cho các lối đi phụ (mục lục, codex, bản đồ) */
+.plaque--small {
+  --c: 8px;
+  min-height: 2.9rem;
+  padding: 0.5rem 1.15rem 0.5rem 0.95rem;
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+.plaque--small .plaque__rule { inset: 4px; --k: calc(var(--c) - 2.3px); }
+.plaque--small .plaque__rule::after { --k: calc(var(--c) - 2.9px); }
+@media (hover: hover) and (pointer: fine) {
+  .plaque--small:hover { color: var(--text); }
+}
+
+/* ---------- Con trỏ lưỡi đục ----------
+   Chỉ trên máy có chuột, và chỉ khi người đọc để "Con trỏ chuột: Kiểu truyện" (mặc định).
+   Mũi đục là điểm trỏ (3, 3). Hai hình: nghỉ và trên chỗ bấm được.
+   Không đổi hình lúc bấm: Chrome chưa kịp giải mã hình mới sẽ hiện con trỏ thường cho tới khi
+   rê chuột. Vụn gỗ lúc bấm do src/scripts/feedback.ts vẽ.
+   Trong thân truyện và ô nhập chữ vẫn là dấu chữ I để bôi chọn chữ dễ. */
+@media (hover: hover) and (pointer: fine) {
+  html[data-cursor='on'],
+  html[data-cursor='on'] body {
+    cursor: url('../assets/cursors/chisel.svg') 3 3, auto;
+  }
+  html[data-cursor='on'] :is(a[href], button:not(:disabled), label, select, summary, [role='button'], input[type='radio'], input[type='checkbox'], .plaque, .btn) {
+    cursor: url('../assets/cursors/chisel-ready.svg') 3 3, pointer;
+  }
+  html[data-cursor='on'] :is(.prose p, .prose li, .prose blockquote, .prose h2, .prose h3, input[type='text'], input[type='search'], textarea) {
+    cursor: text;
+  }
+  /* Chế độ lật trang: bấm vào trang là lật, nên trên chữ cũng là lưỡi đục */
+  html[data-cursor='on'][data-mode='page'] :is(.pager, .pager .prose :is(p, li, blockquote, h2, h3)) {
+    cursor: url('../assets/cursors/chisel.svg') 3 3, default;
+  }
+  /* Đường dẫn nằm trong thân truyện vẫn là chỗ bấm được */
+  html[data-cursor='on'] .prose a[href] {
+    cursor: url('../assets/cursors/chisel-ready.svg') 3 3, pointer;
+  }
+}
+
+/* ---------- Chuyển trang ----------
+   Trình duyệt tự chụp trang cũ và trang mới rồi chuyển giữa hai ảnh (View Transitions giữa hai trang).
+   Trang cũ tối sầm và chìm xuống như ngọn đèn vừa tắt; trang mới hiện lên từ trong khói.
+   Sang chương trước/sau thì trượt theo hướng đọc, như lật sang trang kế.
+   Trình duyệt chưa hỗ trợ thì vẫn chuyển trang bình thường. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  /* Thanh trên cùng đứng yên khi đi giữa các trang trong */
+  .site-header { view-transition-name: site-header; }
+
+  ::view-transition-old(root) { animation: vt-dim-out 300ms cubic-bezier(0.4, 0, 1, 1) both; }
+  ::view-transition-new(root) { animation: vt-smoke-in 560ms var(--ease-out) 140ms both; }
+
+  html:active-view-transition-type(forward)::view-transition-old(root) { animation: vt-leave-left 380ms cubic-bezier(0.4, 0, 1, 1) both; }
+  html:active-view-transition-type(forward)::view-transition-new(root) { animation: vt-enter-right 560ms var(--ease-out) 80ms both; }
+  html:active-view-transition-type(backward)::view-transition-old(root) { animation: vt-leave-right 380ms cubic-bezier(0.4, 0, 1, 1) both; }
+  html:active-view-transition-type(backward)::view-transition-new(root) { animation: vt-enter-left 560ms var(--ease-out) 80ms both; }
+}
+@keyframes vt-dim-out {
+  to { opacity: 0; filter: brightness(0.45); transform: scale(0.985); }
+}
+/* Đổi nền tối / giấy cũ: hòa chậm từ nền cũ sang nền mới, không trượt, không nhòe */
+html.vt-theme::view-transition-old(root) { animation: vt-theme-out 520ms ease-in-out both; }
+html.vt-theme::view-transition-new(root) { animation: vt-theme-in 520ms ease-in-out both; }
+html.vt-theme::view-transition-old(site-header),
+html.vt-theme::view-transition-new(site-header) { animation-duration: 520ms; }
+@keyframes vt-theme-out { to { opacity: 0; } }
+@keyframes vt-theme-in { from { opacity: 0; } }
+@keyframes vt-smoke-in {
+  from { opacity: 0; filter: blur(6px); transform: translateY(6px); }
+}
+@keyframes vt-leave-left { to { opacity: 0; filter: brightness(0.5); transform: translateX(-6%); } }
+@keyframes vt-enter-right { from { opacity: 0; transform: translateX(6%); } }
+@keyframes vt-leave-right { to { opacity: 0; filter: brightness(0.5); transform: translateX(6%); } }
+@keyframes vt-enter-left { from { opacity: 0; transform: translateX(-6%); } }

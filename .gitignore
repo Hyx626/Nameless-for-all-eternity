@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+.claude/
+
+# Bản mô tả gửi cho Claude: có nhắc tên thư mục bản thảo, không đưa lên repo công khai
+Prompt-Website-Nameless.md

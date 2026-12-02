@@ -1,0 +1,83 @@
+---
+// La bàn khắc: hoa gió 8 cánh, vòng chia độ, chữ chỉ phương, và một kim riêng có thể xoay.
+// Kim nằm trong nhóm .compass__needle, hoa gió trong .compass__rose, để hiệu ứng xoay từng phần.
+import type { Lang } from '../i18n';
+
+interface Props { lang: Lang; class?: string }
+const { lang, class: cls } = Astro.props;
+
+const P = (deg: number, r: number) => {
+  const a = (deg * Math.PI) / 180;
+  return [+(Math.sin(a) * r).toFixed(2), +(-Math.cos(a) * r).toFixed(2)] as const;
+};
+const pt = (deg: number, r: number) => P(deg, r).join(' ');
+
+// vạch chia độ: 5° một vạch, dài hơn ở mỗi 15° và 45°
+let ticks = '';
+for (let i = 0; i < 72; i++) {
+  const d = i * 5;
+  const inner = i % 9 === 0 ? 75 : i % 3 === 0 ? 79 : 82.5;
+  ticks += `M${pt(d, 86)} L${pt(d, inner)} `;
+}
+
+// một cánh hoa gió = hai nửa: nửa sáng, nửa tối, như khắc nổi
+function petal(deg: number, len: number, w: number) {
+  const tip = pt(deg, len);
+  return {
+    light: `M0 0 L${tip} L${pt(deg - 45, w)} Z`,
+    dark: `M0 0 L${tip} L${pt(deg + 45, w)} Z`,
+  };
+}
+const minor = [45, 135, 225, 315].map((d) => petal(d, 50, 12));
+const major = [0, 90, 180, 270].map((d) => petal(d, 76, 17));
+
+const letters = lang === 'vi' ? ['B', 'Đ', 'N', 'T'] : ['N', 'E', 'S', 'W'];
+---
+<svg class:list={['compass', cls]} viewBox="-116 -116 232 232" aria-hidden="true" focusable="false">
+  <circle class="compass__disc" r="95" />
+  <g class="compass__rose">
+    <circle class="compass__ink" r="92" fill="none" stroke-width="1.4" />
+    <circle class="compass__ink" r="86" fill="none" stroke-width="0.8" />
+    <path class="compass__ink" d={ticks} stroke-width="0.7" />
+    <circle class="compass__ink compass__faint" r="58" fill="none" stroke-width="0.7" stroke-dasharray="1 3" />
+    <circle class="compass__ink compass__faint" r="30" fill="none" stroke-width="0.6" />
+    {minor.map((p) => (<><path class="compass__light" d={p.light} /><path class="compass__dark" d={p.dark} /></>))}
+    {major.map((p) => (<><path class="compass__light" d={p.light} /><path class="compass__dark" d={p.dark} /></>))}
+    {letters.map((l, i) => {
+      const [x, y] = P(i * 90, 104);
+      return <text class="compass__letter" x={x} y={y} text-anchor="middle" dominant-baseline="central">{l}</text>;
+    })}
+  </g>
+  <g class="compass__needle">
+    <path class="compass__north" d="M0 -68 L6.5 0 L-6.5 0 Z" />
+    <path class="compass__south" d="M0 68 L6.5 0 L-6.5 0 Z" />
+    <path class="compass__ink" d="M0 -64 L0 64" stroke-width="0.5" />
+    <circle class="compass__pin" r="7" />
+    <circle class="compass__ink" r="2.4" fill="none" stroke-width="0.9" />
+  </g>
+</svg>
+
+<style>
+  .compass { display: block; overflow: visible; }
+  .compass__rose, .compass__needle { transform-origin: 0 0; transform-box: view-box; }
+  .compass__disc { fill: var(--bg); opacity: 0.88; }
+  .compass__ink { stroke: color-mix(in srgb, var(--text) 72%, var(--bg)); stroke-linecap: round; }
+  .compass__faint { opacity: 0.55; }
+  .compass__light,
+  .compass__dark {
+    stroke: color-mix(in srgb, var(--text) 72%, var(--bg));
+    stroke-width: 0.8;
+    stroke-linejoin: miter;
+  }
+  .compass__light { fill: color-mix(in srgb, var(--line-warm) 70%, var(--text)); }
+  .compass__dark { fill: var(--bg-raised); }
+  .compass__letter {
+    font-family: var(--font-display);
+    font-size: 17px;
+    fill: color-mix(in srgb, var(--text) 80%, var(--bg));
+  }
+  /* kim: nửa bắc đỏ máu, nửa nam màu xương */
+  .compass__north { fill: var(--accent); stroke: color-mix(in srgb, var(--accent-deep) 70%, black); stroke-width: 0.8; }
+  .compass__south { fill: var(--text); stroke: color-mix(in srgb, var(--text) 50%, var(--bg)); stroke-width: 0.8; }
+  .compass__pin { fill: var(--ember); stroke: color-mix(in srgb, var(--text) 60%, var(--bg)); stroke-width: 1; }
+</style>

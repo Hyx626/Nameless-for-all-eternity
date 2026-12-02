@@ -1,0 +1,9 @@
+# Cấu hình cho Netlify (chỉ dùng khi chọn Netlify, xem README).
+# SITE_URL và PUBLIC_GISCUS_* đặt trong Netlify: Site configuration → Environment variables.
+# Netlify đặt trang ở gốc tên miền nên không cần BASE_PATH.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"

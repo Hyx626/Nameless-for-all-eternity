@@ -1,0 +1,60 @@
+---
+// Khóa spoiler cho Codex. Mọi phần tử có data-unlock="N" được render sẵn ở trạng thái khóa,
+// nên dù trang tải chậm cũng không lộ nội dung. Script dưới đây chạy ngay khi trình duyệt đọc tới nó,
+// tính mốc chương của người đọc rồi mở những mục đủ điều kiện.
+//
+// Mốc = chương người đọc tự đặt (nếu có), không thì chương cao nhất đã đọc xong trên trang này.
+// Lưu ý: đây là khóa để tránh vô tình đọc trước, không phải khóa bảo mật. Nội dung vẫn nằm trong HTML.
+---
+<script is:inline>
+  (function () {
+    function autoMark() {
+      var m = 0;
+      try {
+        var ch = JSON.parse(localStorage.getItem('vkvd:progress') || '{}').chapters || {};
+        for (var k in ch) if (ch[k] && ch[k].done && +k > m) m = +k;
+      } catch (e) {}
+      return m;
+    }
+    function manualMark() {
+      try {
+        var v = localStorage.getItem('vkvd:codex-mark');
+        return v === null || v === 'auto' ? null : +v;
+      } catch (e) {
+        return null;
+      }
+    }
+    var ready = false; // lần chạy đầu khi tải trang: không chạy hiệu ứng
+    function apply() {
+      var manual = manualMark();
+      var m = manual === null ? autoMark() : manual;
+      var thawed = 0;
+      document.querySelectorAll('[data-unlock]').forEach(function (el) {
+        var locked = +el.getAttribute('data-unlock') > m;
+        var was = el.hasAttribute('data-locked');
+        el.toggleAttribute('data-locked', locked);
+        // Đổi trạng thái do người đọc chỉnh mốc: mục vừa mở thì tan băng, mục vừa khóa thì đóng băng
+        if (ready && was !== locked) {
+          el.classList.remove('is-thawing', 'is-freezing');
+          void el.offsetWidth;
+          el.classList.add(locked ? 'is-freezing' : 'is-thawing');
+          if (!locked) thawed++;
+        }
+        el.querySelectorAll('[data-lock-content]').forEach(function (c) {
+          c.inert = locked;
+          if (locked) c.setAttribute('aria-hidden', 'true');
+          else c.removeAttribute('aria-hidden');
+          if (c.hasAttribute('data-hide-when-locked')) c.hidden = locked;
+        });
+      });
+      announce(thawed);
+    }
+    // báo cho src/scripts/feedback.ts phát tiếng băng nứt
+    function announce(n) {
+      if (n > 0) document.dispatchEvent(new CustomEvent('codex:thaw', { detail: n }));
+    }
+    window.vkvdCodex = { autoMark: autoMark, manualMark: manualMark, apply: apply };
+    apply();
+    ready = true;
+  })();
+</script>

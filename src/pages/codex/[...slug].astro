@@ -1,0 +1,6 @@
+---
+import CodexEntryView from '../../views/CodexEntryView.astro';
+import { codexPaths } from '../../lib/codex';
+export const getStaticPaths = codexPaths;
+---
+<CodexEntryView lang="vi" {...Astro.props} />

@@ -1,0 +1,89 @@
+---
+import '../styles/global.css';
+import { useT, alternatePath, type Lang } from '../i18n';
+// Tải trước các font cổ dùng cho tựa đề và giao diện, để chữ không nháy font thay thế lúc mở trang.
+// Chữ Việt cần cả bộ latin lẫn bộ vietnamese.
+import gotLatin from '@fontsource-variable/grenze-gotisch/files/grenze-gotisch-latin-wght-normal.woff2?url';
+import gotViet from '@fontsource-variable/grenze-gotisch/files/grenze-gotisch-vietnamese-wght-normal.woff2?url';
+import garLatin from '@fontsource-variable/eb-garamond/files/eb-garamond-latin-wght-normal.woff2?url';
+import garViet from '@fontsource-variable/eb-garamond/files/eb-garamond-vietnamese-wght-normal.woff2?url';
+const preloadFonts = [gotLatin, gotViet, garLatin, garViet];
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  bodyClass?: string;
+}
+const { lang, title, description, bodyClass } = Astro.props;
+const t = useT(lang);
+const alt = alternatePath(Astro.url.pathname);
+const fullTitle = title ? `${title} | ${t.siteTitle}` : `${t.siteTitle} | ${t.siteTitleEn}`;
+---
+<!doctype html>
+<html lang={lang} data-theme="dark" data-scope={bodyClass === 'reader' ? 'reader' : 'site'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1a1714" />
+    <meta name="color-scheme" content="dark light" />
+    <title>{fullTitle}</title>
+    {preloadFonts.map((f) => <link rel="preload" href={f} as="font" type="font/woff2" crossorigin />)}
+    {description && <meta name="description" content={description} />}
+    <link rel="alternate" hreflang={alt.lang} href={alt.path} />
+    <!-- Áp cài đặt đọc TRƯỚC khi trang hiện ra, để không nháy màu khi tải. -->
+    <script is:inline>
+      try {
+        var s = JSON.parse(localStorage.getItem('vkvd:settings') || '{}');
+        var r = document.documentElement;
+        // Nền "sáng" chỉ dùng khi đọc chương; ngoài chương chỉ có tối hoặc giấy cũ
+        var th = s.theme === 'light' && r.dataset.scope !== 'reader' ? 'paper' : s.theme;
+        if (th === 'paper' || th === 'light') r.dataset.theme = th;
+        if (s.size >= 1 && s.size <= 5) r.dataset.size = String(s.size);
+        if (s.font === 'sans' || s.font === 'old') r.dataset.font = s.font;
+        if (s.width === 'narrow' || s.width === 'wide') r.dataset.width = s.width;
+        if (s.mode === 'page') r.dataset.mode = 'page';
+        r.dataset.sound = s.sound === 'on' ? 'on' : 'off';
+        r.dataset.cursor = s.cursor === 'off' ? 'off' : 'on';
+        var c = { paper: '#e6dac1', light: '#ecebe7' }[th];
+        if (c) document.querySelector('meta[name="theme-color"]').setAttribute('content', c);
+      } catch (e) {}
+    </script>
+    <!-- Chuyển trang: đi giữa hai chương thì báo hướng (tới / lui) để trang trượt đúng chiều.
+         Phải nằm trong <head> để kịp chạy trước khi trang mới hiện lần đầu. -->
+    <script is:inline>
+      (function () {
+        function chapterOf(url) {
+          var m = url && /\/chuong\/(\d+)\/?$/.exec(new URL(url).pathname);
+          return m ? +m[1] : null;
+        }
+        // trang mới: xác định hướng từ địa chỉ trang trước
+        window.addEventListener('pagereveal', function (e) {
+          if (!e.viewTransition || !window.navigation || !navigation.activation) return;
+          var from = navigation.activation.from;
+          var a = chapterOf(from && from.url);
+          var b = chapterOf(location.href);
+          if (a !== null && b !== null && a !== b) e.viewTransition.types.add(b > a ? 'forward' : 'backward');
+        });
+        // trang cũ: cùng hướng, để ảnh trang cũ trượt đi đúng chiều
+        window.addEventListener('pageswap', function (e) {
+          if (!e.viewTransition || !e.activation || !e.activation.entry) return;
+          var a = chapterOf(location.href);
+          var b = chapterOf(e.activation.entry.url);
+          if (a !== null && b !== null && a !== b) e.viewTransition.types.add(b > a ? 'forward' : 'backward');
+        });
+      })();
+    </script>
+  </head>
+  <body class={bodyClass}>
+    <a class="skip" href="#noi-dung">{t.skipToContent}</a>
+    <slot name="header" />
+    <main id="noi-dung" tabindex="-1">
+      <slot />
+    </main>
+    <slot name="after" />
+    <script>
+      import '../scripts/feedback';
+    </script>
+  </body>
+</html>

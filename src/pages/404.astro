@@ -1,0 +1,22 @@
+---
+// Trang 404 không biết người đọc đang dùng ngôn ngữ nào, nên hiện cả hai.
+import Base from '../layouts/Base.astro';
+import { useT, href } from '../i18n';
+const vi = useT('vi');
+const en = useT('en');
+---
+<Base lang="vi" title={vi.notFound}>
+  <div class="page">
+    <h1 class="page__title">{vi.notFound}</h1>
+    <p><a class="btn" href={href('vi', '/muc-luc/')}>{vi.backToContents}</a></p>
+    <div lang="en" class="en">
+      <p class="en__title">{en.notFound}</p>
+      <p><a class="btn btn--quiet" href={href('en', '/muc-luc/')}>{en.backToContents}</a></p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .en { margin-top: var(--space-5); padding-top: var(--space-3); border-top: 1px solid var(--line-faint); color: var(--text-muted); }
+  .en__title { font-family: var(--font-display); font-size: 1.6rem; margin-bottom: var(--space-1); }
+</style>

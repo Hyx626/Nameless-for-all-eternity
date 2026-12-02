@@ -1,0 +1,67 @@
+---
+// Trang một mục Codex. Nếu người đọc chưa tới chương mở khóa: tên mờ, phần thân ẩn.
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import CodexLock from '../components/CodexLock.astro';
+import { useT, fill, href, type Lang } from '../i18n';
+import { CODEX_GROUPS, groupOf, codexTitle, type CodexEntry } from '../lib/codex';
+import '../styles/prose.css';
+
+interface Props {
+  lang: Lang;
+  entry: CodexEntry;
+}
+const { lang, entry } = Astro.props;
+const t = useT(lang);
+const { Content } = await render(entry);
+const { unlockAfter, bodyEn, draft } = entry.data;
+const locked = unlockAfter > 0;
+const groupLabel = CODEX_GROUPS.find((g) => g.key === groupOf(entry))!.label(t);
+const englishBody = lang === 'en' && bodyEn?.trim() ? bodyEn.trim().split(/\n\s*\n/) : null;
+const titleLang = lang === 'en' && entry.data.titleEn ? 'en' : 'vi';
+---
+<Base lang={lang} title={codexTitle(entry, lang)}>
+  <SiteHeader slot="header" lang={lang} current="codex" />
+  <div class="page">
+    <p class="crumb"><a href={href(lang, '/codex/')}>{t.codexBack}</a> <span aria-hidden="true">/</span> {groupLabel}</p>
+
+    <article class="entry" data-unlock={unlockAfter} data-locked={locked ? '' : undefined}>
+      <h1 class="page__title entry__title">
+        <span data-lock-content inert={locked} aria-hidden={locked ? 'true' : undefined} lang={titleLang}>{codexTitle(entry, lang)}</span>
+        {locked && <span class="visually-hidden">{t.codexLockedLabel}</span>}
+        {draft && <span class="draft-tag">{t.draft}</span>}
+      </h1>
+
+      {locked && <p class="entry__lock">{fill(t.codexLocked, { n: unlockAfter })} <a href={href(lang, '/codex/')}>{t.codexMarkLabel}…</a></p>}
+
+      <div class="prose entry__body" data-lock-content data-hide-when-locked hidden={locked}>
+        {englishBody ? (
+          <div lang="en">{englishBody.map((p) => <p>{p}</p>)}</div>
+        ) : (
+          <div lang="vi">
+            {lang === 'en' && <p class="entry__note" lang="en">{t.codexNoEnglish}</p>}
+            <Content />
+          </div>
+        )}
+      </div>
+    </article>
+  </div>
+  <CodexLock />
+</Base>
+
+<style>
+  .crumb { color: var(--text-muted); margin-bottom: var(--space-3); }
+  .crumb a { color: var(--text-muted); }
+  .entry__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; }
+  .entry[data-locked] .entry__title [data-lock-content] {
+    filter: blur(8px);
+    opacity: 0.55;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .entry__lock { display: none; color: var(--text-muted); }
+  .entry[data-locked] .entry__lock { display: block; }
+  .entry__body { margin: 0; }
+  .entry__note { font-family: var(--font-ui); font-size: 0.85em; color: var(--text-muted); margin-bottom: 1.5em; }
+</style>

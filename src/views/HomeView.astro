@@ -1,0 +1,401 @@
+---
+// Trang chủ, dùng chung cho / và /en/
+import Base from '../layouts/Base.astro';
+import LangSwitch from '../components/LangSwitch.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import Plaque from '../components/Plaque.astro';
+import HomeEngraving from '../components/HomeEngraving.astro';
+import { useT, href, type Lang } from '../i18n';
+import { getVisibleChapters, chapterUrl } from '../lib/chapters';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+
+const chapters = await getVisibleChapters();
+const first = chapters[0];
+const numbers = chapters.map((c) => c.data.number).join(',');
+
+// Tro bay: vị trí, cỡ, tốc độ sinh sẵn với hạt giống cố định (không đổi giữa các lần build)
+let seed = 4242;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+// Hai loại hạt:
+//   tro      xám tro pha nắng, to và chậm, trôi lững lờ
+//   bụi lửa  than hồng nhỏ, sáng, bốc nhanh hơn và chập chờn như sắp tắt
+type Kind = 'ash' | 'ember';
+function particle(kind: Kind) {
+  const ember = kind === 'ember';
+  const dur = ember ? 9 + rnd() * 10 : 16 + rnd() * 18;
+  return [
+    `left:${(-12 + rnd() * 100).toFixed(1)}%`,
+    `bottom:${(rnd() * (ember ? 35 : 55)).toFixed(1)}%`,
+    `--s:${(ember ? 1.6 + rnd() * 2.2 : 1.6 + rnd() * 3).toFixed(1)}px`,
+    // gió thổi sang phải: bụi lửa nhẹ nên bị cuốn xa hơn tro
+    `--dx:${(ember ? 260 + rnd() * 520 : 160 + rnd() * 380).toFixed(0)}px`,
+    `--dy:${(ember ? -160 - rnd() * 300 : -60 - rnd() * 200).toFixed(0)}px`,
+    `--sway:${(ember ? 10 + rnd() * 26 : 6 + rnd() * 16).toFixed(0)}px`,
+    `--o:${(ember ? 0.75 + rnd() * 0.25 : 0.4 + rnd() * 0.45).toFixed(2)}`,
+    `--rd:${dur.toFixed(1)}s`,
+    `--rdl:-${(rnd() * dur).toFixed(1)}s`,
+    `--sd:${(ember ? 1.8 + rnd() * 2.2 : 3 + rnd() * 3).toFixed(1)}s`,
+    `--fd:${(0.6 + rnd() * 1.4).toFixed(2)}s`,
+  ].join(';');
+}
+const particles: Array<[Kind, string]> = [
+  ...Array.from({ length: 64 }, () => ['ash', particle('ash')] as [Kind, string]),
+  ...Array.from({ length: 70 }, () => ['ember', particle('ember')] as [Kind, string]),
+];
+---
+<Base lang={lang} bodyClass="home-body">
+  <div slot="header" class="home__top"><LangSwitch lang={lang} /><ThemeToggle lang={lang} /></div>
+  <div class="home">
+    <script is:inline>
+      // Hiệu ứng mở trang chạy mỗi lần vào trang chủ, trừ khi người dùng giảm chuyển động
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('intro');
+      }
+    </script>
+    <div class="home__dusk" aria-hidden="true"></div>
+    <div class="home__fire" aria-hidden="true"></div>
+    <div class="home__flash" aria-hidden="true" data-flash></div>
+    <!-- vào trang chủ: sét đánh, cả màn hình lóe trắng hai nhịp rồi tối lại -->
+    <div class="home__strike" aria-hidden="true"></div>
+    <svg class="home__storm" aria-hidden="true" focusable="false" data-storm></svg>
+    <HomeEngraving />
+    <div class="home__ash" aria-hidden="true">
+      {particles.map(([kind, style]) => <span class={kind === 'ember' ? 'is-ember' : undefined} style={style}></span>)}
+    </div>
+    <!-- Vết nứt băng: chạy từ mép trên xuống, dừng ngay trên tựa truyện. Chỉ để trang trí. -->
+    <svg class="home__crack" viewBox="0 0 220 600" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false">
+      <path pathLength="1" class="crack-main" d="M96 0 L101 46 L92 88 L104 131 L99 176 L113 214 L106 262 L121 301 L114 348 L129 392 L123 436 L138 478 L133 521 L141 560" />
+      <path pathLength="1" class="crack-branch" d="M92 88 L71 104 L63 131" />
+      <path pathLength="1" class="crack-branch" d="M113 214 L139 226 L151 249 L170 254" />
+      <path pathLength="1" class="crack-branch" d="M106 262 L86 281" />
+      <path pathLength="1" class="crack-branch" d="M114 348 L95 371 L91 396" />
+      <path pathLength="1" class="crack-branch" d="M129 392 L152 401" />
+      <path pathLength="1" class="crack-branch" d="M138 478 L118 497" />
+    </svg>
+
+    <div class="home__body">
+      <h1 class="home__title" lang="vi">
+        <span>Vĩnh Kiếp</span>
+        <span>Vô Danh</span>
+      </h1>
+      <p class="home__title-en" lang="en">{t.siteTitleEn}</p>
+
+      {first && (
+        <Plaque
+          class="home__cta"
+          href={href(lang, chapterUrl(first.data.number))}
+          data-base={href(lang, '/chuong/')}
+          data-cta
+          data-chapters={numbers}
+          data-template={t.continueReading}
+        >
+          {t.startReading}
+        </Plaque>
+      )}
+
+      <nav class="home__nav" aria-label={t.mainNav}>
+        <Plaque small icon="book" href={href(lang, '/muc-luc/')}>{t.navContents}</Plaque>
+        <Plaque small icon="seal" href={href(lang, '/codex/')}>{t.navCodex}</Plaque>
+        <Plaque small icon="compass" href={href(lang, '/ban-do/')}>{t.navMap}</Plaque>
+      </nav>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { loadProgress } from '../scripts/storage';
+  import { startStorm } from '../scripts/storm';
+
+  const storm = document.querySelector<SVGSVGElement>('[data-storm]');
+  const flash = document.querySelector<HTMLElement>('[data-flash]');
+  if (storm && flash) startStorm(storm, flash, { opening: document.documentElement.classList.contains('intro') });
+
+  // Nếu đã đọc dở: đổi nút thành "Đọc tiếp: Chương N"
+  const cta = document.querySelector<HTMLAnchorElement>('[data-cta]');
+  const last = loadProgress().last;
+  if (cta && last) {
+    const available = (cta.dataset.chapters ?? '').split(',').map(Number);
+    const progress = loadProgress().chapters[last.n];
+    let target = last.n;
+    // Chương cuối đã đọc xong thì gợi ý chương kế (nếu có)
+    if (progress?.done) target = available.find((n) => n > last.n) ?? last.n;
+    if (available.includes(target)) {
+      cta.href = `${cta.dataset.base}${target}/`;
+      const label = cta.querySelector('.plaque__label') ?? cta;
+      label.textContent = (cta.dataset.template ?? '').replace('{n}', String(target));
+    }
+  }
+</script>
+
+<style>
+  .home__top {
+    position: absolute;
+    top: env(safe-area-inset-top, 0px);
+    right: var(--gutter);
+    z-index: 2;
+    padding-top: var(--space-1);
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .home {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 var(--gutter) calc(clamp(3rem, 12vh, 7rem) + env(safe-area-inset-bottom, 0px));
+    overflow: hidden;
+  }
+
+  /* Nắng chiều tà hắt lên từ phía dưới, kèm lớp hạt mờ như giấy và gỗ cũ */
+  .home__dusk {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--glow-strength);
+    background:
+      radial-gradient(95% 62% at 62% 112%,
+        color-mix(in srgb, var(--ember) 24%, transparent),
+        color-mix(in srgb, var(--accent-deep) 12%, transparent) 45%,
+        transparent 74%),
+      linear-gradient(to bottom, color-mix(in srgb, #000 22%, transparent), transparent 35%);
+  }
+  /* Biển lửa: dải đỏ máu và cam lửa sát chân trời của tranh, thở chậm như đám cháy ở xa */
+  .home__fire {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--glow-strength);
+    background:
+      radial-gradient(70% 26% at 64% 64%, color-mix(in srgb, #c8602a 30%, transparent), transparent 70%),
+      radial-gradient(110% 40% at 70% 70%, color-mix(in srgb, var(--accent-deep) 55%, transparent), transparent 72%),
+      radial-gradient(90% 45% at 62% 100%, color-mix(in srgb, var(--accent-deep) 40%, transparent), transparent 75%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .home__fire { animation: fire-breathe 7s ease-in-out infinite alternate; }
+  }
+  @keyframes fire-breathe {
+    0% { opacity: calc(var(--glow-strength) * 0.75); }
+    40% { opacity: var(--glow-strength); }
+    55% { opacity: calc(var(--glow-strength) * 0.85); }
+    100% { opacity: calc(var(--glow-strength) * 1); }
+  }
+  @media (max-width: 48rem) {
+    .home__fire { background:
+      radial-gradient(120% 30% at 50% 82%, color-mix(in srgb, #c8602a 26%, transparent), transparent 70%),
+      radial-gradient(140% 45% at 50% 95%, color-mix(in srgb, var(--accent-deep) 55%, transparent), transparent 75%); }
+  }
+  /* Sét: lớp SVG phủ cả trang, các tia do src/scripts/storm.ts vẽ rồi tự gỡ */
+  .home__storm {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .home__storm :global(path) {
+    fill: none;
+    stroke-linejoin: miter;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+  }
+  /* lõi trắng xanh như ánh băng, quầng ngoài tím nhạt mờ */
+  .home__storm :global(.bolt__core) { stroke: color-mix(in srgb, var(--line) 35%, #f4f1ff); stroke-width: 2.2; }
+  .home__storm :global(.bolt__branch) { stroke: color-mix(in srgb, var(--line) 45%, #f4f1ff); stroke-width: 0.9; opacity: 0.85; }
+  .home__storm :global(.bolt__glow) {
+    stroke: color-mix(in srgb, var(--line) 60%, #c9b8ff);
+    stroke-width: 10;
+    opacity: 0.28;
+    filter: blur(3px);
+  }
+  .home__storm :global(.bolt__glow--branch) { stroke-width: 4; opacity: 0.15; }
+  /* nền sáng: sét thành nét mực sẫm, không phát sáng */
+  :global(html[data-theme='paper']) .home__storm :global(.bolt__core),
+  :global(html[data-theme='light']) .home__storm :global(.bolt__core),
+  :global(html[data-theme='paper']) .home__storm :global(.bolt__branch),
+  :global(html[data-theme='light']) .home__storm :global(.bolt__branch) { stroke: var(--line); }
+
+  /* Chớp: bầu trời quanh chỗ sét đánh sáng bừng lên trong chốc lát */
+  .home__flash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background:
+      radial-gradient(60% 55% at var(--fx, 50%) 0%, color-mix(in srgb, var(--line) 22%, transparent), transparent 70%),
+      linear-gradient(to bottom, color-mix(in srgb, var(--line) 7%, transparent), transparent 60%);
+  }
+  :global(html[data-theme='paper']) .home__flash,
+  :global(html[data-theme='light']) .home__flash { mix-blend-mode: multiply; }
+
+  /* Tia chớp lúc vào trang: màn hình lóe trắng lạnh hai nhịp rồi tắt, trước khi ánh hoàng hôn hiện lên */
+  .home__strike {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    background:
+      radial-gradient(80% 70% at 50% 0%, #f3f1fa, transparent 85%),
+      color-mix(in srgb, var(--line) 30%, #e9e6f0);
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.intro) .home__strike { display: block; animation: strike-flash 1.1s linear both; }
+  }
+  @keyframes strike-flash {
+    0% { opacity: 0.78; }
+    7% { opacity: 0.12; }
+    13% { opacity: 0.6; }
+    24% { opacity: 0.2; }
+    34% { opacity: 0.32; }
+    100% { opacity: 0; animation-timing-function: ease-out; }
+  }
+  .home__dusk::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 1.4 -0.3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .home__crack {
+    position: absolute;
+    top: 0;
+    left: calc(var(--gutter) - 1.5rem);
+    width: min(14rem, 60vw);
+    height: calc(100svh - clamp(19rem, 52vh, 30rem));
+    fill: none;
+    stroke-linejoin: bevel;
+  }
+  .crack-main { stroke: var(--line); stroke-width: 1; opacity: 0.75; }
+  .crack-branch { stroke: var(--line); stroke-width: 0.8; opacity: 0.45; }
+
+  .home__body { position: relative; max-width: 40rem; }
+
+  /* Tro bay chậm trong nắng chiều: bốc lên, trôi chéo, đung đưa, tắt dần. Hai animation lồng nhau:
+     span lo đường bay, ::before lo nhịp đung đưa. */
+  .home__ash { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .home__ash span {
+    position: absolute;
+    width: var(--s);
+    height: var(--s);
+    opacity: 0;
+  }
+  .home__ash span::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    /* tro: xám tro, ửng chút nắng */
+    background: color-mix(in srgb, var(--ember) 35%, var(--text-muted));
+    box-shadow: 0 0 calc(var(--s) * 1.5) color-mix(in srgb, var(--ember) 30%, transparent);
+  }
+  /* bụi lửa: than hồng, có quầng sáng */
+  .home__ash .is-ember::before {
+    background: #f0b070;
+    box-shadow:
+      0 0 calc(var(--s) * 1.5) #e08a40,
+      0 0 calc(var(--s) * 4) color-mix(in srgb, #c8602a 70%, transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .home__ash span { animation: ash-rise var(--rd) linear var(--rdl) infinite; }
+    .home__ash span::before { animation: ash-sway var(--sd) ease-in-out infinite alternate; }
+    .home__ash .is-ember::before {
+      animation:
+        ash-sway var(--sd) ease-in-out infinite alternate,
+        ember-flicker var(--fd) ease-in-out infinite alternate;
+    }
+  }
+  @keyframes ember-flicker {
+    0% { opacity: 1; }
+    45% { opacity: 0.55; }
+    70% { opacity: 0.9; }
+    100% { opacity: 0.35; }
+  }
+  @keyframes ash-rise {
+    0% { transform: translate(0, 0); opacity: 0; }
+    12% { opacity: var(--o); }
+    35% { transform: translate(calc(var(--dx) * 0.22), calc(var(--dy) * 0.5)); }
+    70% { opacity: calc(var(--o) * 0.7); }
+    100% { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+  }
+  @keyframes ash-sway {
+    from { transform: translateX(calc(var(--sway) * -1)); }
+    to { transform: translateX(var(--sway)); }
+  }
+  /* nền sáng: tro thành bụi nâu, nhạt hơn */
+  :global(html[data-theme='paper']) .home__ash span::before,
+  :global(html[data-theme='light']) .home__ash span::before { background: color-mix(in srgb, var(--ember) 60%, var(--bg)); box-shadow: none; }
+  /* nền sáng: bụi lửa thành tàn đỏ sẫm, không phát sáng (quầng sáng trên giấy trông như vết bẩn) */
+  :global(html[data-theme='paper']) .home__ash .is-ember::before,
+  :global(html[data-theme='light']) .home__ash .is-ember::before { background: var(--accent); box-shadow: none; }
+  /* điện thoại: bớt một nửa số hạt cho nhẹ máy */
+  @media (max-width: 48rem) { .home__ash span:nth-child(2n) { display: none; } }
+
+  .home__title {
+    display: grid;
+    font-size: clamp(3.6rem, 17vw, 8.5rem);
+    font-weight: 500;
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+  }
+  .home__title-en {
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(1.25rem, 4.4vw, 1.75rem);
+    color: var(--text-muted);
+  }
+
+  :global(.home__cta) { margin-top: clamp(2.5rem, 7vh, 4rem); }
+
+  .home__nav { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: var(--space-3); }
+  /* Điện thoại hẹp: biểu tượng nằm trên chữ để ba tấm vừa một hàng */
+  @media (max-width: 30rem) {
+    .home__nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+    .home__nav :global(.plaque) { flex-direction: column; gap: 0.3rem; padding: 0.7rem 0.4rem 0.6rem; }
+  }
+
+  /* ---------- Mở trang lần đầu trong phiên ----------
+     Nắng chiều dâng lên, vết nứt tự vẽ từ trên xuống, tên truyện rõ dần từ trong sương,
+     rồi lần lượt tới tên tiếng Anh, nút đọc và ba lối đi. Chậm, nặng, không nảy. */
+  :global(html.intro) .home__dusk { animation: dusk-in 2.8s var(--ease-out) both; }
+  :global(html.intro) .home__fire { animation: dusk-in 3.4s var(--ease-out) 0.4s both; }
+  /* tranh khắc hiện dần như mực thấm vào giấy, tro bắt đầu bay sau đó */
+  :global(html.intro) :global(.engraving) { animation: ink-in 3.2s var(--ease-out) 0.3s both; }
+  :global(html.intro) .home__ash { animation: dusk-in 2s var(--ease-out) 1.6s both; }
+  :global(html.intro) .crack-main,
+  :global(html.intro) .crack-branch {
+    stroke-dasharray: 1;
+    animation: crack-draw 1.6s cubic-bezier(0.5, 0, 0.2, 1) both;
+  }
+  :global(html.intro) .crack-branch { animation-duration: 0.7s; }
+  :global(html.intro) .crack-branch:nth-of-type(2) { animation-delay: 0.3s; }
+  :global(html.intro) .crack-branch:nth-of-type(3) { animation-delay: 0.6s; }
+  :global(html.intro) .crack-branch:nth-of-type(4) { animation-delay: 0.75s; }
+  :global(html.intro) .crack-branch:nth-of-type(5) { animation-delay: 1s; }
+  :global(html.intro) .crack-branch:nth-of-type(6) { animation-delay: 1.15s; }
+  :global(html.intro) .crack-branch:nth-of-type(7) { animation-delay: 1.4s; }
+  :global(html.intro) .home__title span { animation: mist-clear 1.5s var(--ease-out) both; }
+  :global(html.intro) .home__title span:first-child { animation-delay: 0.45s; }
+  :global(html.intro) .home__title span:last-child { animation-delay: 0.65s; }
+  :global(html.intro) .home__title-en { animation: settle 0.9s var(--ease-out) 1.25s both; }
+  :global(html.intro) :global(.home__cta) { animation: settle 0.9s var(--ease-out) 1.55s both; }
+  :global(html.intro) .home__nav :global(.plaque) { animation: settle 0.8s var(--ease-out) both; }
+  :global(html.intro) .home__nav :global(.plaque:nth-child(1)) { animation-delay: 1.8s; }
+  :global(html.intro) .home__nav :global(.plaque:nth-child(2)) { animation-delay: 1.9s; }
+  :global(html.intro) .home__nav :global(.plaque:nth-child(3)) { animation-delay: 2s; }
+
+  @keyframes ink-in { from { opacity: 0; filter: blur(5px); } }
+  @keyframes dusk-in { from { opacity: 0; transform: translateY(8%); } }
+  @keyframes crack-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes mist-clear { from { opacity: 0; filter: blur(12px); transform: translateY(0.05em); } }
+  @keyframes settle { from { opacity: 0; transform: translateY(8px); } }
+</style>
