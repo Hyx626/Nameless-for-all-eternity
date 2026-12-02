@@ -267,25 +267,34 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
    Mũi đục là điểm trỏ (3, 3). Hai hình: nghỉ và trên chỗ bấm được.
    Không đổi hình lúc bấm: Chrome chưa kịp giải mã hình mới sẽ hiện con trỏ thường cho tới khi
    rê chuột. Vụn gỗ lúc bấm do src/scripts/feedback.ts vẽ.
-   Trong thân truyện và ô nhập chữ vẫn là dấu chữ I để bôi chọn chữ dễ. */
+   Trong thân truyện và ô nhập chữ vẫn là dấu chữ I để bôi chọn chữ dễ.
+   Dùng PNG vẽ sẵn (scripts/render-fx.mjs), không dùng SVG: con trỏ SVG có lúc bị trình duyệt
+   vẽ trống khi đổi hình, nhất là trên màn hình phóng to. Dòng url() đứng trước là dự phòng
+   cho trình duyệt chưa hiểu image-set trong cursor. */
 @media (hover: hover) and (pointer: fine) {
   html[data-cursor='on'],
   html[data-cursor='on'] body {
-    cursor: url('../assets/cursors/chisel.svg') 3 3, auto;
+    cursor: url('../assets/cursors/chisel.png') 3 3, auto;
+    cursor: image-set(url('../assets/cursors/chisel.png') 1x, url('../assets/cursors/chisel@2x.png') 2x) 3 3, auto;
   }
-  html[data-cursor='on'] :is(a[href], button:not(:disabled), label, select, summary, [role='button'], input[type='radio'], input[type='checkbox'], .plaque, .btn) {
-    cursor: url('../assets/cursors/chisel-ready.svg') 3 3, pointer;
+  /* !important: lựa chọn của người đọc thắng các "cursor: pointer" riêng trong từng thành phần
+     (ô tùy chỉnh, ô chọn chương ở Codex...), để mọi chỗ bấm được cùng một hình lưỡi đục */
+  html[data-cursor='on'] :is(a[href], button:not(:disabled), label, select, option, summary, [role='button'], input[type='radio'], input[type='checkbox'], .plaque, .btn) {
+    cursor: url('../assets/cursors/chisel-ready.png') 3 3, pointer !important;
+    cursor: image-set(url('../assets/cursors/chisel-ready.png') 1x, url('../assets/cursors/chisel-ready@2x.png') 2x) 3 3, pointer !important;
   }
   html[data-cursor='on'] :is(.prose p, .prose li, .prose blockquote, .prose h2, .prose h3, input[type='text'], input[type='search'], textarea) {
     cursor: text;
   }
   /* Chế độ lật trang: bấm vào trang là lật, nên trên chữ cũng là lưỡi đục */
   html[data-cursor='on'][data-mode='page'] :is(.pager, .pager .prose :is(p, li, blockquote, h2, h3)) {
-    cursor: url('../assets/cursors/chisel.svg') 3 3, default;
+    cursor: url('../assets/cursors/chisel.png') 3 3, default;
+    cursor: image-set(url('../assets/cursors/chisel.png') 1x, url('../assets/cursors/chisel@2x.png') 2x) 3 3, default;
   }
   /* Đường dẫn nằm trong thân truyện vẫn là chỗ bấm được */
   html[data-cursor='on'] .prose a[href] {
-    cursor: url('../assets/cursors/chisel-ready.svg') 3 3, pointer;
+    cursor: url('../assets/cursors/chisel-ready.png') 3 3, pointer;
+    cursor: image-set(url('../assets/cursors/chisel-ready.png') 1x, url('../assets/cursors/chisel-ready@2x.png') 2x) 3 3, pointer;
   }
 }
 
