@@ -1,8 +1,13 @@
 // Chữ giao diện tiếng Việt. Thêm khóa mới ở đây thì phải thêm cả trong en.ts.
 export const vi = {
   langName: 'Tiếng Việt',
+  // Tên truyện lớn theo ngôn ngữ giao diện, tên còn lại làm dòng phụ.
+  // siteTitleLines: cách ngắt dòng tên lớn ở trang chủ, các dòng cách nhau bằng " / ".
   siteTitle: 'Vĩnh Kiếp Vô Danh',
-  siteTitleEn: 'Nameless for All Eternity',
+  siteTitleLang: 'vi',
+  siteTitleLines: 'Vĩnh Kiếp / Vô Danh',
+  siteSubtitle: 'Nameless for All Eternity',
+  siteSubtitleLang: 'en',
   startReading: 'Bắt đầu đọc',
   continueReading: 'Đọc tiếp: Chương {n}',
   navContents: 'Mục lục',
@@ -79,9 +84,13 @@ export const vi = {
   mapEmpty: 'Chưa có bản đồ.',
   notFound: 'Không có gì ở đây.',
   backToContents: 'Về mục lục',
-  cwLabel: 'Cảnh báo nội dung',
-  cwTitle: 'Chương này có:',
-  cwOk: 'Tôi hiểu, vào truyện',
+  // Cảnh báo nội dung cho cả truyện: hiện một lần, lúc người đọc mở chương đầu tiên.
+  // storyWarnings: các mục cách nhau bằng " / ". Sửa danh sách thì người đọc cũ cũng được hỏi lại.
+  storyWarnings: 'Bạo lực / Cái chết / Tra tấn / Bắt cóc, ngược đãi / Tự sát, tự hại / Chiến tranh, thảm sát',
+  storyCwTitle: 'Cảnh báo nội dung',
+  storyCwIntro: 'Truyện có những nội dung nặng, có thể gây khó chịu cho một số người đọc:',
+  storyCwOk: 'Tôi hiểu, vào truyện',
+  storyCwBack: 'Quay lại trang chủ',
   commentsTitle: 'Bình luận',
   commentsLink: 'Bình luận về chương này',
   commentsNote: 'Bình luận lưu trên GitHub Discussions; cần tài khoản GitHub để viết.',

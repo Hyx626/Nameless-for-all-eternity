@@ -1,0 +1,169 @@
+---
+// Cảnh báo nội dung cho cả truyện, dạng hộp thoại bật lên ở trang chương.
+// Hiện một lần: người đọc bấm "Tôi hiểu" thì máy nhớ (localStorage 'vkvd:story-cw').
+// Danh sách cảnh báo nằm trong i18n (storyWarnings). Khi danh sách tiếng Việt đổi,
+// giá trị đã nhớ không còn khớp nên người đọc được hỏi lại.
+// Đặt TRƯỚC màn ngọn nến trong ChapterView: khi hộp thoại hiện thì bỏ màn ngọn nến.
+import { useT, type Lang } from '../i18n';
+import { vi } from '../i18n/vi';
+interface Props { lang: Lang; homeHref: string }
+const { lang, homeHref } = Astro.props;
+const t = useT(lang);
+const items = t.storyWarnings.split(' / ');
+---
+<!-- tabindex -1: script đặt con trỏ bàn phím vào chính hộp thoại lúc mở, không để nằm sẵn trên nút
+     (nằm trên nút thì vài trình duyệt vẽ viền tập trung dù người đọc chưa bấm phím nào). Tab là tới nút. -->
+<dialog class="story-cw" data-story-cw data-version={vi.storyWarnings} lang={lang} tabindex="-1"
+  aria-labelledby="story-cw-title" aria-describedby="story-cw-intro">
+  <div class="story-cw__panel">
+    <h2 id="story-cw-title" class="story-cw__title">{t.storyCwTitle}</h2>
+    <span class="story-cw__rule" aria-hidden="true"></span>
+    <p id="story-cw-intro" class="story-cw__intro">{t.storyCwIntro}</p>
+    <ul class="story-cw__list">{items.map((item) => <li>{item}</li>)}</ul>
+    <div class="story-cw__actions">
+      <button type="button" class="btn" data-story-cw-ok>{t.storyCwOk}</button>
+      <a class="btn btn--quiet" href={homeHref}>{t.storyCwBack}</a>
+    </div>
+  </div>
+</dialog>
+<script is:inline>
+  // Chạy ngay khi trình duyệt đọc tới đây, trước lúc vẽ trang: người đọc không kịp thấy chữ chương.
+  (function () {
+    var d = document.querySelector('[data-story-cw]');
+    if (!d) return;
+    var key = 'vkvd:story-cw';
+    var seen = false;
+    try { seen = localStorage.getItem(key) === d.dataset.version; } catch (e) {}
+    if (seen || typeof d.showModal !== 'function') { d.remove(); return; }
+
+    var root = document.documentElement;
+    root.classList.add('cw-open');
+    d.showModal();
+    d.focus();
+
+    var finish = function () {
+      root.classList.remove('cw-open');
+      if (d.open) d.close();
+      d.remove();
+    };
+    // Esc: không đóng ngay, vì người đọc cần chọn một trong hai nút
+    d.addEventListener('cancel', function (e) { e.preventDefault(); });
+    // trình duyệt vẫn có thể ép đóng (bấm Esc nhiều lần): khi đó chỉ dọn dẹp, không ghi nhớ
+    d.addEventListener('close', finish);
+
+    d.querySelector('[data-story-cw-ok]').addEventListener('click', function () {
+      try { localStorage.setItem(key, d.dataset.version); } catch (e) {}
+      // đưa người đọc vào đoạn đầu chương (không cuộn trang, để chế độ lật trang giữ đúng trang)
+      var first = document.querySelector('.prose p');
+      var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var end = function () {
+        finish();
+        if (first) { first.setAttribute('tabindex', '-1'); first.focus({ preventScroll: true }); }
+      };
+      if (still) return end();
+      d.classList.add('is-closing');
+      setTimeout(end, 420);
+    });
+  })();
+</script>
+
+<style>
+  .story-cw {
+    --c: 14px;
+    width: min(32rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    overflow: visible;
+  }
+  /* bản thân hộp thoại nhận con trỏ lúc mở: không vẽ viền quanh cả khung */
+  .story-cw:focus { outline: none; }
+  .story-cw::backdrop {
+    /* gần như kín: chữ chương phía sau chỉ còn là bóng mờ, chưa đọc được */
+    background: rgb(10 8 7 / 0.97);
+  }
+  .story-cw__panel {
+    position: relative;
+    isolation: isolate;
+    padding: clamp(1.5rem, 5vw, 2.25rem);
+    overflow: auto;
+    max-height: calc(100dvh - 2rem);
+  }
+  /* khung vát góc như nút bấm: viền là lớp dưới, nền là lớp trên lùi vào 1px */
+  .story-cw__panel::before,
+  .story-cw__panel::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    clip-path: polygon(
+      var(--k) 0, calc(100% - var(--k)) 0, 100% var(--k), 100% calc(100% - var(--k)),
+      calc(100% - var(--k)) 100%, var(--k) 100%, 0 calc(100% - var(--k)), 0 var(--k)
+    );
+  }
+  .story-cw__panel::before { --k: var(--c); inset: 0; z-index: -2; background: var(--line-warm); }
+  .story-cw__panel::after { --k: calc(var(--c) - 0.6px); inset: 1px; z-index: -1; background: var(--bg-raised); }
+
+  .story-cw__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 6vw, 2.1rem);
+    font-weight: 500;
+    line-height: 1.1;
+  }
+  .story-cw__rule {
+    display: block;
+    width: 3.5rem;
+    height: 1px;
+    margin: 0.85rem 0 1.1rem;
+    background: var(--ember);
+  }
+  .story-cw__intro {
+    margin: 0 0 0.9rem;
+    font-family: var(--font-ui);
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .story-cw__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 0.45rem 1.25rem;
+    margin: 0 0 1.6rem;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-ui);
+  }
+  .story-cw__list li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+  /* dấu đầu dòng: vạch nhỏ màu máu khô, như dấu "đã đọc" ở mục lục */
+  .story-cw__list li::before {
+    content: '';
+    flex: none;
+    width: 0.7rem;
+    height: 2px;
+    background: var(--accent);
+    transform: translateY(-0.3em);
+  }
+  .story-cw__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .story-cw .btn { --fill: var(--bg-raised); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .story-cw[open] { animation: cw-in 0.6s var(--ease-out) 0.1s backwards; }
+    .story-cw[open]::backdrop { animation: cw-dim 0.5s ease-out backwards; }
+    .story-cw.is-closing { animation: cw-out 0.42s var(--ease-out) forwards; }
+    .story-cw.is-closing::backdrop { animation: cw-undim 0.42s ease-in forwards; }
+  }
+  @keyframes cw-in { from { opacity: 0; transform: translateY(0.75rem); } }
+  @keyframes cw-out { to { opacity: 0; transform: translateY(-0.5rem); } }
+  @keyframes cw-dim { from { opacity: 0; } }
+  @keyframes cw-undim { to { opacity: 0; } }
+</style>

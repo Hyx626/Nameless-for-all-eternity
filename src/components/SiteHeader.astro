@@ -12,7 +12,7 @@ const links = [
 ] as const;
 ---
 <header class="site-header">
-  <a class="site-header__brand" href={href(lang, '/')} lang="vi">{t.siteTitle}</a>
+  <a class="site-header__brand" href={href(lang, '/')} lang={t.siteTitleLang}>{t.siteTitle}</a>
   <nav aria-label={t.mainNav}>
     {links.map((l) => (
       <a href={href(lang, l.path)} aria-current={current === l.key ? 'page' : undefined}>

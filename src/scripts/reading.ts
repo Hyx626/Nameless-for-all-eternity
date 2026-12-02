@@ -230,27 +230,6 @@ function init(article: HTMLElement) {
     requestAnimationFrame(() => (isPaged() ? enterPaged() : enterScroll(true)));
   });
 
-  // Thẻ cảnh báo nội dung: bấm "Tôi hiểu" thì ẩn, nhớ cho lần sau, rồi đưa người đọc vào đoạn đầu
-  const cw = article.querySelector<HTMLElement>('[data-cw]');
-  cw?.querySelector('[data-cw-ok]')?.addEventListener('click', () => {
-    cw.hidden = true;
-    try {
-      const seen = JSON.parse(localStorage.getItem('vkvd:cw') ?? '{}');
-      seen[n] = true;
-      localStorage.setItem('vkvd:cw', JSON.stringify(seen));
-    } catch {
-      // bỏ qua
-    }
-    if (isPaged()) {
-      anchor = 1;
-      enterPaged();
-    }
-    const first = paragraphs[0];
-    if (first) {
-      first.setAttribute('tabindex', '-1');
-      first.focus({ preventScroll: isPaged() });
-    }
-  });
 
   prevBtn.addEventListener('click', () => turn(-1));
   nextBtn.addEventListener('click', () => turn(1));

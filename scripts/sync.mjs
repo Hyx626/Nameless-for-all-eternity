@@ -93,7 +93,6 @@ for (const entry of entries) {
     `titleVi: ${yamlString(titleVi)}`,
     'titleEn: ""',
     'draft: true',
-    'warnings: []',
     '---',
     '',
   ].join('\n');

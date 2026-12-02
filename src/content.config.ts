@@ -9,7 +9,6 @@ const chapters = defineCollection({
     titleVi: z.string(),
     titleEn: z.string().default(''),
     draft: z.boolean().default(true),
-    warnings: z.array(z.string()).default([]),
   }),
 });
 

@@ -6,6 +6,7 @@ import Base from '../layouts/Base.astro';
 import ReaderSettings from '../components/ReaderSettings.astro';
 import LangSwitch from '../components/LangSwitch.astro';
 import Comments from '../components/Comments.astro';
+import StoryWarning from '../components/StoryWarning.astro';
 import { useT, fill, href, type Lang } from '../i18n';
 import { chapterUrl, chapterTitle, type Chapter } from '../lib/chapters';
 import '../styles/prose.css';
@@ -19,7 +20,7 @@ interface Props {
 const { lang, chapter, prev, next } = Astro.props;
 const t = useT(lang);
 const { Content } = await render(chapter);
-const { number, titleVi, titleEn, draft, warnings } = chapter.data;
+const { number, titleVi, titleEn, draft } = chapter.data;
 const label = fill(t.chapter, { n: number });
 ---
 <Base lang={lang} title={`${label}: ${chapterTitle(chapter, lang)}`} bodyClass="reader">
@@ -37,6 +38,9 @@ const label = fill(t.chapter, { n: number });
       </div>
     </header>
   </Fragment>
+
+  <!-- Cảnh báo nội dung cho cả truyện: lần đầu đọc thì hiện hộp thoại này thay cho màn ngọn nến -->
+  <StoryWarning lang={lang} homeHref={href(lang, '/')} />
 
   <!-- Màn mở đầu: trong bóng tối một ngọn nến bùng cháy, ánh sáng loang ra rồi hiện trang chương.
        Chỉ chạy khi vào chương từ trang khác (trang chủ, mục lục...), không chạy khi chuyển giữa các chương. -->
@@ -72,6 +76,8 @@ const label = fill(t.chapter, { n: number });
     (function () {
       var el = document.querySelector('[data-intro]');
       if (!el) return;
+      // đang hiện cảnh báo nội dung thì bỏ màn ngọn nến, hộp thoại đã là màn mở đầu
+      if (document.documentElement.classList.contains('cw-open')) { el.remove(); return; }
       try {
         var nav = window.navigation;
         var from = nav && nav.activation && nav.activation.from;
@@ -90,25 +96,16 @@ const label = fill(t.chapter, { n: number });
       <p class="chapter__number" lang={lang}>
         {label}{draft && <span class="draft-tag">{t.draft}</span>}
       </p>
-      <h1 class="chapter__title">{titleVi}</h1>
-      {lang === 'en' && titleEn && <p class="chapter__title-en" lang="en">{titleEn}</p>}
+      {lang === 'en' && titleEn ? (
+        <>
+          <h1 class="chapter__title" lang="en">{titleEn}</h1>
+          <p class="chapter__title-en" lang="vi">{titleVi}</p>
+        </>
+      ) : (
+        <h1 class="chapter__title">{titleVi}</h1>
+      )}
       {t.chapterInVietnamese && <p class="chapter__lang-note" lang={lang}>{t.chapterInVietnamese}</p>}
     </header>
-    {warnings.length > 0 && (
-      <aside class="cw" data-cw={number} aria-label={t.cwLabel} lang={lang}>
-        <p class="cw__title">{t.cwTitle}</p>
-        <ul class="cw__list" lang="vi">{warnings.map((w) => <li>{w}</li>)}</ul>
-        <button type="button" class="btn" data-cw-ok>{t.cwOk}</button>
-      </aside>
-      <script is:inline>
-        // Đã bấm "Tôi hiểu" ở chương này lần trước: ẩn ngay khi tải, không chớp
-        try {
-          var cw = document.currentScript.previousElementSibling;
-          var seen = JSON.parse(localStorage.getItem('vkvd:cw') || '{}');
-          if (seen[cw.dataset.cw]) cw.hidden = true;
-        } catch (e) {}
-      </script>
-    )}
     <div class="prose">
       <Content />
     </div>
@@ -302,20 +299,7 @@ const label = fill(t.chapter, { n: number });
     line-height: 0.95;
   }
 
-  .cw {
-    max-width: var(--measure);
-    margin: 0 auto 2.5em;
-    padding: 1.1em 1.25em 1.25em;
-    background: var(--bg-raised);
-    border: 1px solid var(--line-faint);
-    font-size: calc(var(--prose-base) * var(--prose-scale));
-    break-inside: avoid;
-  }
-  .cw[hidden] { display: none; }
-  .cw :global(.btn), .resume :global(.btn) { --fill: var(--bg-raised); }
-  .cw__title { font-family: var(--font-ui); font-size: 0.85em; color: var(--text-muted); margin-bottom: 0.4em; }
-  .cw__list { margin: 0 0 1em; padding-left: 1.2em; }
-  .cw__list li + li { margin-top: 0.2em; }
+  .resume :global(.btn) { --fill: var(--bg-raised); }
 
   .chapter-nav {
     display: grid;

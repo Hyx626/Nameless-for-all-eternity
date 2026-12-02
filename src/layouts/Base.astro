@@ -18,7 +18,7 @@ interface Props {
 const { lang, title, description, bodyClass } = Astro.props;
 const t = useT(lang);
 const alt = alternatePath(Astro.url.pathname);
-const fullTitle = title ? `${title} | ${t.siteTitle}` : `${t.siteTitle} | ${t.siteTitleEn}`;
+const fullTitle = title ? `${title} | ${t.siteTitle}` : `${t.siteTitle} | ${t.siteSubtitle}`;
 ---
 <!doctype html>
 <html lang={lang} data-theme="dark" data-scope={bodyClass === 'reader' ? 'reader' : 'site'}>

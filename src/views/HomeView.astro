@@ -77,11 +77,10 @@ const particles: Array<[Kind, string]> = [
     </svg>
 
     <div class="home__body">
-      <h1 class="home__title" lang="vi">
-        <span>Vĩnh Kiếp</span>
-        <span>Vô Danh</span>
+      <h1 class="home__title" lang={t.siteTitleLang} aria-label={t.siteTitle}>
+        {t.siteTitleLines.split(' / ').map((line, i) => <span aria-hidden="true" style={`--line:${i}`}>{line}</span>)}
       </h1>
-      <p class="home__title-en" lang="en">{t.siteTitleEn}</p>
+      <p class="home__title-en" lang={t.siteSubtitleLang}>{t.siteSubtitle}</p>
 
       {first && (
         <Plaque
@@ -385,9 +384,7 @@ const particles: Array<[Kind, string]> = [
   :global(html.intro) .crack-branch:nth-of-type(5) { animation-delay: 1s; }
   :global(html.intro) .crack-branch:nth-of-type(6) { animation-delay: 1.15s; }
   :global(html.intro) .crack-branch:nth-of-type(7) { animation-delay: 1.4s; }
-  :global(html.intro) .home__title span { animation: mist-clear 1.5s var(--ease-out) both; }
-  :global(html.intro) .home__title span:first-child { animation-delay: 0.45s; }
-  :global(html.intro) .home__title span:last-child { animation-delay: 0.65s; }
+  :global(html.intro) .home__title span { animation: mist-clear 1.5s var(--ease-out) calc(0.45s + var(--line, 0) * 0.2s) both; }
   :global(html.intro) .home__title-en { animation: settle 0.9s var(--ease-out) 1.25s both; }
   :global(html.intro) :global(.home__cta) { animation: settle 0.9s var(--ease-out) 1.55s both; }
   :global(html.intro) .home__nav :global(.plaque) { animation: settle 0.8s var(--ease-out) both; }

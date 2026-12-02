@@ -109,7 +109,6 @@ number: 2
 titleVi: "Tên chương"
 titleEn: ""
 draft: true
-warnings: []
 ---
 ```
 
@@ -117,9 +116,10 @@ warnings: []
 |---|---|
 | `number` | số chương, lấy từ dòng tiêu đề |
 | `titleVi` | tên chương tiếng Việt, lấy từ dòng tiêu đề |
-| `titleEn` | tên tiếng Anh, em tự điền; hiện ở giao diện tiếng Anh |
+| `titleEn` | tên tiếng Anh, em tự điền. Trang tiếng Anh dùng tên này làm tên lớn, tên tiếng Việt thành dòng nhỏ bên dưới. Để trống thì trang tiếng Anh hiện tên tiếng Việt. |
 | `draft` | `true` = nháp: chỉ hiện khi chạy `npm run dev`, **không** có trong bản build. Đổi thành `false` khi muốn đăng. |
-| `warnings` | cảnh báo nội dung, ví dụ `["Bạo lực", "Cái chết của trẻ em"]`. Nếu có, đầu chương hiện một thẻ cảnh báo và nút "Tôi hiểu, vào truyện". Để `[]` nếu không có. |
+
+**Cảnh báo nội dung** dùng chung cho cả truyện, không ghi theo từng chương. Danh sách nằm ở dòng `storyWarnings` trong `src/i18n/vi.ts` (và bản dịch trong `src/i18n/en.ts`), các mục cách nhau bằng ` / `. Lần đầu người đọc mở một chương, trang hiện hộp thoại cảnh báo với nút "Tôi hiểu, vào truyện". Bấm xong thì máy người đọc nhớ, không hỏi lại; nếu em sửa danh sách tiếng Việt thì người đọc cũ sẽ được hỏi lại một lần.
 
 Khi em sửa bản thảo rồi chạy `sync` lại, script **giữ nguyên** phần frontmatter em đã sửa và chỉ thay phần thân chương.
 

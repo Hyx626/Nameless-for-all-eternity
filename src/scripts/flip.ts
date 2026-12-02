@@ -113,11 +113,10 @@ export function createFlipper(pager: HTMLElement, flow: HTMLElement, go: (page: 
     const c = flow.cloneNode(true) as HTMLElement;
     c.removeAttribute('data-flow');
     for (const el of c.querySelectorAll('[id]')) el.removeAttribute('id');
-    for (const el of c.querySelectorAll('[data-next], [data-prev], [data-p], [data-cw]')) {
+    for (const el of c.querySelectorAll('[data-next], [data-prev], [data-p]')) {
       el.removeAttribute('data-next');
       el.removeAttribute('data-prev');
       el.removeAttribute('data-p');
-      el.removeAttribute('data-cw');
     }
     c.classList.add('flip__flow');
     c.style.transform = '';

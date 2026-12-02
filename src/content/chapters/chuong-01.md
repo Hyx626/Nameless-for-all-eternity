@@ -1,9 +1,8 @@
 ---
 number: 1
 titleVi: "Mặt Hồ"
-titleEn: ""
+titleEn: "The Lake's Surface"
 draft: false
-warnings: []
 ---
 
 Lưỡi bào đang đi được nửa thanh gỗ thì từ phía thung vọng lên một tiếng nổ.
