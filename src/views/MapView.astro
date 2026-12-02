@@ -182,12 +182,12 @@ const banks = [
     /* vân khói là ảnh SVG vẽ sẵn một lần làm mặt nạ, tô màu sương: trình duyệt chỉ việc
        dời/xoay/phóng tấm ảnh đã vẽ, không phải tính lại vân khói mỗi khung hình */
     background: var(--fog);
-    -webkit-mask: url('../assets/fx/smoke-0.svg') center / 100% 100% no-repeat;
-    mask: url('../assets/fx/smoke-0.svg') center / 100% 100% no-repeat;
+    -webkit-mask: url('../assets/fx/smoke-0.webp') center / 100% 100% no-repeat;
+    mask: url('../assets/fx/smoke-0.webp') center / 100% 100% no-repeat;
     will-change: transform, opacity;
   }
-  .mapfog__bank[data-f='1'] { -webkit-mask-image: url('../assets/fx/smoke-1.svg'); mask-image: url('../assets/fx/smoke-1.svg'); }
-  .mapfog__bank[data-f='2'] { -webkit-mask-image: url('../assets/fx/smoke-2.svg'); mask-image: url('../assets/fx/smoke-2.svg'); }
+  .mapfog__bank[data-f='1'] { -webkit-mask-image: url('../assets/fx/smoke-1.webp'); mask-image: url('../assets/fx/smoke-1.webp'); }
+  .mapfog__bank[data-f='2'] { -webkit-mask-image: url('../assets/fx/smoke-2.webp'); mask-image: url('../assets/fx/smoke-2.webp'); }
   .mapfog__compass {
     position: absolute;
     left: 50%;
