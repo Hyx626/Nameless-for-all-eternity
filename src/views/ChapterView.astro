@@ -8,7 +8,7 @@ import LangSwitch from '../components/LangSwitch.astro';
 import Comments from '../components/Comments.astro';
 import StoryWarning from '../components/StoryWarning.astro';
 import { useT, fill, href, type Lang } from '../i18n';
-import { chapterUrl, chapterTitle, type Chapter } from '../lib/chapters';
+import { chapterUrl, chapterTitle, chapterOpening, chapterOgImage, type Chapter } from '../lib/chapters';
 import '../styles/prose.css';
 
 interface Props {
@@ -23,7 +23,14 @@ const { Content } = await render(chapter);
 const { number, titleVi, titleEn, draft } = chapter.data;
 const label = fill(t.chapter, { n: number });
 ---
-<Base lang={lang} title={`${label}: ${chapterTitle(chapter, lang)}`} bodyClass="reader">
+<Base
+  lang={lang}
+  title={`${label}: ${chapterTitle(chapter, lang)}`}
+  description={chapterOpening(chapter)}
+  image={chapterOgImage(number, lang)}
+  ogType="article"
+  bodyClass="reader"
+>
   <Fragment slot="header">
     <div class="progress" role="progressbar" aria-label={t.readingProgress} aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div class="progress__bar" data-progress></div>

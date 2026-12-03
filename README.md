@@ -118,8 +118,11 @@ draft: true
 | `titleVi` | tên chương tiếng Việt, lấy từ dòng tiêu đề |
 | `titleEn` | tên tiếng Anh, em tự điền. Trang tiếng Anh dùng tên này làm tên lớn, tên tiếng Việt thành dòng nhỏ bên dưới. Để trống thì trang tiếng Anh hiện tên tiếng Việt. |
 | `draft` | `true` = nháp: chỉ hiện khi chạy `npm run dev`, **không** có trong bản build. Đổi thành `false` khi muốn đăng. |
+| `published` | ngày đăng, dạng `2026-12-02`. Thêm dòng này khi đổi `draft` thành `false`: RSS dùng ngày này để app đọc tin biết chương nào mới. |
 
 **Cảnh báo nội dung** dùng chung cho cả truyện, không ghi theo từng chương. Danh sách nằm ở dòng `storyWarnings` trong `src/i18n/vi.ts` (và bản dịch trong `src/i18n/en.ts`), các mục cách nhau bằng ` / `. Lần đầu người đọc mở một chương, trang hiện hộp thoại cảnh báo với nút "Tôi hiểu, vào truyện". Bấm xong thì máy người đọc nhớ, không hỏi lại; nếu em sửa danh sách tiếng Việt thì người đọc cũ sẽ được hỏi lại một lần.
+
+**Ảnh xem trước và RSS tự có, không cần làm gì thêm.** Mỗi chương được vẽ sẵn một ảnh 1200 × 630 (`/og/chuong-N.png`, bản tiếng Anh ở `/og/en/chuong-N.png`) gồm tên chương và đoạn mở đầu, hiện ra khi chia sẻ link lên Facebook, Discord, Zalo. Đoạn mở đầu cũng là câu mô tả của trang. Nguồn RSS nằm ở `/rss.xml` và `/en/rss.xml`, có link ở cuối trang mục lục. Câu mô tả chung của truyện là `siteDescription` trong `src/i18n/vi.ts` và `en.ts`.
 
 Khi em sửa bản thảo rồi chạy `sync` lại, script **giữ nguyên** phần frontmatter em đã sửa và chỉ thay phần thân chương.
 

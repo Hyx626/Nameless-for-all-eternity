@@ -23,3 +23,29 @@ export async function chapterPaths() {
     props: { chapter, prev: chapters[i - 1], next: chapters[i + 1] },
   }));
 }
+
+/** Rút gọn một đoạn chữ tới tối đa `max` ký tự: ưu tiên cắt ở cuối câu, không thì ở khoảng trắng. */
+export function clip(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const sentence = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '));
+  if (sentence > max * 0.5) return cut.slice(0, sentence + 1);
+  return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:]$/, '') + '…';
+}
+
+/** Đoạn văn đầu tiên của chương, bỏ ký hiệu Markdown: dùng làm mô tả khi chia sẻ link và trong RSS. */
+export function chapterOpening(c: Chapter, max = 160): string {
+  const first = (c.body ?? '')
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .find((p) => p && !/^(---|<|#)/.test(p)) ?? '';
+  const plain = first
+    .replace(/[*_`]/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return clip(plain, max);
+}
+
+/** Đường dẫn ảnh xem trước (chưa gắn thư mục con). */
+export const chapterOgImage = (n: number, lang: Lang) => `/og/${lang === 'en' ? 'en/' : ''}chuong-${n}.png`;

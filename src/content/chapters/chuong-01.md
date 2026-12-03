@@ -3,6 +3,7 @@ number: 1
 titleVi: "Mặt Hồ"
 titleEn: "The Lake's Surface"
 draft: false
+published: 2026-12-02
 ---
 
 Lưỡi bào đang đi được nửa thanh gỗ thì từ phía thung vọng lên một tiếng nổ.

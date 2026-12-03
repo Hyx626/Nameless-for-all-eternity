@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { useT, alternatePath, type Lang } from '../i18n';
+import { useT, alternatePath, withBase, href, type Lang } from '../i18n';
 // Tải trước các font cổ dùng cho tựa đề và giao diện, để chữ không nháy font thay thế lúc mở trang.
 // Chữ Việt cần cả bộ latin lẫn bộ vietnamese.
 import gotLatin from '@fontsource-variable/grenze-gotisch/files/grenze-gotisch-latin-wght-normal.woff2?url';
@@ -14,11 +14,23 @@ interface Props {
   title?: string;
   description?: string;
   bodyClass?: string;
+  /** ảnh xem trước khi chia sẻ link, đường dẫn trong trang (chưa gắn thư mục con); bỏ trống thì dùng ảnh chung */
+  image?: string;
+  /** 'article' cho trang chương, còn lại là 'website' */
+  ogType?: 'website' | 'article';
 }
-const { lang, title, description, bodyClass } = Astro.props;
+const { lang, title, description, bodyClass, image, ogType = 'website' } = Astro.props;
 const t = useT(lang);
 const alt = alternatePath(Astro.url.pathname);
 const fullTitle = title ? `${title} | ${t.siteTitle}` : `${t.siteTitle} | ${t.siteSubtitle}`;
+
+// Thẻ chia sẻ link (Open Graph). Facebook, Discord, Zalo cần địa chỉ đầy đủ, nên chỉ ghi khi đã có SITE_URL.
+const desc = description ?? t.siteDescription;
+const site = Astro.site;
+const abs = (path: string) => (site ? new URL(path, site).href : path);
+const ogImage = abs(withBase(image ?? (lang === 'en' ? '/og/en/trang.png' : '/og/trang.png')));
+const ogUrl = abs(Astro.url.pathname);
+const rssHref = href(lang, '/rss.xml');
 ---
 <!doctype html>
 <html lang={lang} data-theme="dark" data-scope={bodyClass === 'reader' ? 'reader' : 'site'}>
@@ -29,7 +41,19 @@ const fullTitle = title ? `${title} | ${t.siteTitle}` : `${t.siteTitle} | ${t.si
     <meta name="color-scheme" content="dark light" />
     <title>{fullTitle}</title>
     {preloadFonts.map((f) => <link rel="preload" href={f} as="font" type="font/woff2" crossorigin />)}
-    {description && <meta name="description" content={description} />}
+    <meta name="description" content={desc} />
+    <meta property="og:site_name" content={t.siteTitle} />
+    <meta property="og:title" content={title ?? t.siteTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={ogUrl} />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'vi_VN'} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t.ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" type="application/rss+xml" title={t.rssTitle} href={rssHref} />
     <link rel="alternate" hreflang={alt.lang} href={alt.path} />
     <!-- Áp cài đặt đọc TRƯỚC khi trang hiện ra, để không nháy màu khi tải. -->
     <script is:inline>

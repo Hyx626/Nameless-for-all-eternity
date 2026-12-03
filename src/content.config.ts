@@ -9,6 +9,8 @@ const chapters = defineCollection({
     titleVi: z.string(),
     titleEn: z.string().default(''),
     draft: z.boolean().default(true),
+    /** Ngày đăng, dạng 2026-12-02. Dùng cho RSS để app đọc tin biết chương nào mới. */
+    published: z.coerce.date().optional(),
   }),
 });
 

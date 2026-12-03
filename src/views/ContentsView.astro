@@ -73,6 +73,7 @@ function crack(seed: number) {
         ); })}
       </ol>
     )}
+    {chapters.length > 0 && <p class="feed"><a href={href(lang, '/rss.xml')}>{t.rssLabel}</a></p>}
   </div>
 </Base>
 
@@ -194,4 +195,13 @@ function crack(seed: number) {
     .toc a:hover .toc__title { transform: translateX(0.3rem); }
   }
   .empty { color: var(--text-muted); }
+
+  /* link RSS cuối mục lục: nhỏ, màu tro, không tranh chỗ với danh sách chương */
+  .feed {
+    margin: 2.5rem 0 0;
+    font-family: var(--font-ui);
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
+  .feed a { color: inherit; }
 </style>

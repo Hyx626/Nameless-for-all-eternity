@@ -8,6 +8,12 @@ export const vi = {
   siteTitleLines: 'Vĩnh Kiếp / Vô Danh',
   siteSubtitle: 'Nameless for All Eternity',
   siteSubtitleLang: 'en',
+  // Chia sẻ link và RSS. siteDescription: câu mô tả khi chia sẻ trang chủ, mục lục, codex.
+  siteDescription: 'Tiểu thuyết dark fantasy. Đọc trên web, không quảng cáo.',
+  ogKicker: 'Tiểu thuyết',
+  ogImageAlt: 'Tên truyện và tên chương trên nền tối, có một vết nứt băng.',
+  rssTitle: 'Vĩnh Kiếp Vô Danh: chương mới',
+  rssLabel: 'Nhận chương mới qua RSS',
   startReading: 'Bắt đầu đọc',
   continueReading: 'Đọc tiếp: Chương {n}',
   navContents: 'Mục lục',
