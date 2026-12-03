@@ -35,7 +35,7 @@ function crack(seed: number) {
 <Base lang={lang} title={t.navContents}>
   <SiteHeader slot="header" lang={lang} current="contents" />
   <!-- Màn mở đầu: bìa sách da phủ kín màn hình rồi lật mở sang trái; các dòng chương hiện ra như đang được viết -->
-  <div class="book" aria-hidden="true" data-intro>
+  <div class="book" aria-hidden="true" data-intro data-book>
     <div class="book__shade"></div>
     <div class="book__cover"><BookLeaf i={0} n={18} title={t.siteTitle} sub={t.navContents} /></div>
   </div>
@@ -113,6 +113,14 @@ function crack(seed: number) {
     .toc li { animation: ink-write 0.7s cubic-bezier(0.3, 0, 0.2, 1) calc(1.3s + var(--i, 0) * 0.09s) backwards; }
     :global(html.pi-skip) .page__title,
     :global(html.pi-skip) .toc li { animation: none; }
+  }
+  /* Chuyển trang vào mục lục: bỏ hiệu ứng chuyển trang, cho bìa sách hiện ngay.
+     Trong lúc chuyển trang, Safari (iPhone) vẽ trang mới thành một ảnh chụp phẳng: tấm bìa mất
+     chiều sâu 3D nên mặt lót nâu bên trong che mất mặt bìa, còn thanh trên cùng nổi đè lên bìa. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root:has([data-book])::view-transition-group(*)),
+    :global(:root:has([data-book])::view-transition-old(*)),
+    :global(:root:has([data-book])::view-transition-new(*)) { animation: none; }
   }
   @keyframes pi-gone { to { visibility: hidden; pointer-events: none; } }
   @keyframes shade-lift { to { opacity: 0; } }
