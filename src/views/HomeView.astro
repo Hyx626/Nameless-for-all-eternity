@@ -59,7 +59,7 @@ const particles: Array<[Kind, string]> = [
     <div class="home__fire" aria-hidden="true"></div>
     <div class="home__flash" aria-hidden="true" data-flash></div>
     <!-- vào trang chủ: sét đánh, cả màn hình lóe trắng hai nhịp rồi tối lại -->
-    <div class="home__strike" aria-hidden="true"></div>
+    <div class="home__strike" aria-hidden="true" data-strike></div>
     <svg class="home__storm" aria-hidden="true" focusable="false" data-storm></svg>
     <HomeEngraving />
     <div class="home__ash" aria-hidden="true">
@@ -112,6 +112,17 @@ const particles: Array<[Kind, string]> = [
   const flash = document.querySelector<HTMLElement>('[data-flash]');
   if (storm && flash) startStorm(storm, flash, { opening: document.documentElement.classList.contains('intro') });
 
+  // Lớp lóe trắng phủ cả màn hình: chớp xong thì gỡ hẳn. Nếu để lại (dù trong suốt),
+  // Safari trên iPhone lấy màu của nó tô hai thanh trình duyệt thành viền xám quanh trang.
+  const strike = document.querySelector<HTMLElement>('[data-strike]');
+  // (chờ qua .finished chứ không chờ sự kiện animationend: script có thể chạy khi chớp đã xong)
+  if (strike) {
+    Promise.all(strike.getAnimations().map((a) => a.finished)).then(
+      () => strike.remove(),
+      () => strike.remove(),
+    );
+  }
+
   // Nếu đã đọc dở: đổi nút thành "Đọc tiếp: Chương N"
   const cta = document.querySelector<HTMLAnchorElement>('[data-cta]');
   const last = loadProgress().last;
@@ -141,8 +152,16 @@ const particles: Array<[Kind, string]> = [
     gap: 0.25rem;
   }
 
+  /* Phần nền nằm dưới thanh trình duyệt trên điện thoại (Safari iPhone vẽ trang xuyên dưới
+     thanh công cụ): cùng màu ánh lửa ở đáy trang, để trang trông tràn hết màn hình. */
+  :global(html:has(.home)),
+  :global(html:has(.home) body) { background: color-mix(in srgb, var(--accent-deep) 42%, var(--bg)); }
+  :global(html[data-theme='paper']:has(.home)),
+  :global(html[data-theme='paper']:has(.home) body) { background: color-mix(in srgb, var(--accent-deep) 18%, var(--bg)); }
+
   .home {
     position: relative;
+    background: var(--bg);
     min-height: 100svh;
     display: flex;
     flex-direction: column;

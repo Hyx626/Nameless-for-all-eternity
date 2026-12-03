@@ -154,6 +154,8 @@ const banks = [
     position: fixed;
     inset: 0;
     z-index: 100;
+    /* Safari iPhone lấy màu nền lớp phủ cố định để tô thanh trình duyệt: cho trùng màu mép tối */
+    background: var(--vign);
     --fog: #8a8075;
     --vign: #0b0908;
   }
@@ -169,6 +171,7 @@ const banks = [
     background:
       radial-gradient(34% 40% at 50% 50%, color-mix(in srgb, var(--ember) 14%, transparent), transparent 80%),
       radial-gradient(closest-corner at 50% 50%, transparent 35%, var(--vign) 115%),
+      linear-gradient(to bottom, var(--vign), transparent 14%, transparent 86%, var(--vign)),
       color-mix(in srgb, var(--bg) 84%, var(--fog));
   }
   .mapfog__bank {
