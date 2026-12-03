@@ -152,21 +152,17 @@ const particles: Array<[Kind, string]> = [
     gap: 0.25rem;
   }
 
-  /* Phần nền nằm dưới thanh trình duyệt trên điện thoại (Safari iPhone vẽ trang xuyên dưới
-     thanh công cụ): cùng màu ánh lửa ở đáy trang, để trang trông tràn hết màn hình. */
-  :global(html:has(.home)),
-  :global(html:has(.home) body) { background: color-mix(in srgb, var(--accent-deep) 42%, var(--bg)); }
-  :global(html[data-theme='paper']:has(.home)),
-  :global(html[data-theme='paper']:has(.home) body) { background: color-mix(in srgb, var(--accent-deep) 18%, var(--bg)); }
-
+  /* Cao bằng màn hình lúc thanh trình duyệt thu gọn (100lvh): trên iPhone, Safari vẽ trang xuyên
+     dưới thanh công cụ ở đáy, nên ánh lửa chạy liền xuống dưới thanh thay vì bị cắt thành viền.
+     Phần chênh (100lvh - 100svh) cộng vào lề dưới để các nút không bị thanh che. */
   .home {
     position: relative;
-    background: var(--bg);
     min-height: 100svh;
+    min-height: 100lvh;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    padding: 0 var(--gutter) calc(clamp(3rem, 12vh, 7rem) + env(safe-area-inset-bottom, 0px));
+    padding: 0 var(--gutter) calc(clamp(3rem, 12vh, 7rem) + env(safe-area-inset-bottom, 0px) + (100lvh - 100svh));
     overflow: hidden;
   }
 
