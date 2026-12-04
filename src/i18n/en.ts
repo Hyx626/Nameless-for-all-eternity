@@ -39,6 +39,7 @@ export const en: Dict = {
   pageHint: 'Tap the left or right edge, swipe, or use the ← → keys to turn pages.',
   listenStart: 'Listen to this chapter',
   listenRecorded: 'Audio recording',
+  listenSynth: 'Synthesized voice: Piper, VAIS-1000 voice (CC BY 4.0)',
   listenVoice: "Your device's voice, in Vietnamese",
   listenNoVoice: 'This device has no Vietnamese voice',
   listenPlayer: 'Chapter audio',

@@ -9,7 +9,7 @@ import Comments from '../components/Comments.astro';
 import StoryWarning from '../components/StoryWarning.astro';
 import ListenButton from '../components/ListenButton.astro';
 import Listener from '../components/Listener.astro';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { useT, fill, href, withBase, type Lang } from '../i18n';
 import { chapterUrl, chapterTitle, chapterOpening, chapterOgImage, type Chapter } from '../lib/chapters';
@@ -32,6 +32,10 @@ const audioFile = ['mp3', 'm4a', 'ogg']
   .map((ext) => `audio/chuong-${String(number).padStart(2, '0')}.${ext}`)
   .find((f) => existsSync(path.join(process.cwd(), 'public', f)));
 const audioSrc = audioFile ? withBase(`/${audioFile}`) : undefined;
+// file do scripts/make_audio.py (Piper) tạo có kèm .json: mốc bắt đầu từng đoạn và tên giọng
+const audioMetaPath = audioFile && path.join(process.cwd(), 'public', audioFile.replace(/\.\w+$/, '.json'));
+const audioMeta: { voice?: string; p?: number[] } =
+  audioMetaPath && existsSync(audioMetaPath) ? JSON.parse(readFileSync(audioMetaPath, 'utf-8')) : {};
 ---
 <Base
   lang={lang}
@@ -158,7 +162,7 @@ const audioSrc = audioFile ? withBase(`/${audioFile}`) : undefined;
   <Comments lang={lang} term={`chuong-${number}`} />
 
   <!-- Thanh nghe chương: đặt trước thanh lật trang để ở chế độ lật trang nó nằm ngay trên thanh đó -->
-  <Listener slot="after" lang={lang} src={audioSrc} title={`${label}: ${chapterTitle(chapter, lang)}`} />
+  <Listener slot="after" lang={lang} src={audioSrc} starts={audioMeta.p} synth={!!audioMeta.voice?.startsWith('piper:')} title={`${label}: ${chapterTitle(chapter, lang)}`} />
 
   <!-- Thanh lật trang: chỉ hiện ở chế độ lật trang -->
   <div slot="after" class="pagebar" data-pagebar>

@@ -190,6 +190,31 @@ Nhận cả `.mp3`, `.m4a`, `.ogg`. Không phải sửa gì khác: lần build s
 
 Chỗ đang nghe dở và tốc độ nghe được lưu trong trình duyệt của người đọc, giống chỗ đọc.
 
+### Tạo file đọc tự động bằng Piper
+
+Giọng đọc có sẵn trong trình duyệt máy tính (Chrome, Opera, Brave) thường không có tiếng Việt. Để chương nào cũng nghe được trên mọi trình duyệt, tạo file đọc bằng [Piper](https://github.com/OHF-voice/piper1-gpl). Piper chạy ngay trên máy em, miễn phí, không cần tài khoản.
+
+Lần đầu trên mỗi máy (cần Python 3), lệnh này cài Piper và tải giọng tiếng Việt (khoảng 63 MB) vào thư mục `.tts/`. Thư mục này không lên git:
+
+```powershell
+npm run audio:setup
+```
+
+Mỗi khi đăng hoặc sửa chương:
+
+```powershell
+npm run audio
+```
+
+Lệnh trên build trang, rồi đọc từng chương thành `public/audio/chuong-NN.mp3`, kèm `chuong-NN.json` ghi mốc thời gian của từng đoạn. Nhờ file mốc đó, lúc nghe trang vẫn làm sáng đoạn đang đọc và tự cuộn hoặc lật theo. Chương nào chữ không đổi thì giữ file cũ, không đọc lại. Mỗi chương mất khoảng 10–15 phút.
+
+- Chỉ một chương: `npm run audio -- 3`
+- Đọc lại dù chữ không đổi: `npm run audio -- 3 --force`
+
+Xong thì commit cả hai file trong `public/audio/` cùng chương. Sau này em tự thu giọng thì chép đè file `.mp3` và **xóa file `.json` cùng tên**, để trang biết đó là bản người thu.
+
+**Ghi nguồn (bắt buộc theo giấy phép):** giọng `vi_VN-vais1000-medium` của Piper được huấn luyện từ bộ dữ liệu VAIS-1000 (CC BY 4.0), tinh chỉnh từ giọng Hi-Fi TTS 92 (CC BY 4.0). Trang đã ghi nguồn ngay cạnh nút **Nghe chương**.
+
 ---
 
 ## 6. Đưa trang lên mạng
@@ -295,6 +320,7 @@ Về quyền riêng tư: khung Giscus chỉ được tải khi người đọc c
 
 ```
 scripts/sync.mjs              copy chương từ thư mục bản thảo
+scripts/audio.mjs, make_audio.py   tạo sách nói bằng Piper (npm run audio)
 src/content/chapters/         các chương (do sync tạo)
 src/content/codex/            các mục Codex
 src/views/                    bố cục từng loại trang (dùng chung cho tiếng Việt và tiếng Anh)
@@ -304,7 +330,7 @@ src/i18n/vi.ts, en.ts         toàn bộ chữ trên giao diện, hai thứ ti�
 src/scripts/                  nhớ chỗ đọc, lật trang, lưu cài đặt, nghe chương
 src/styles/                   màu, phông chữ, kiểu chữ
 public/maps/the-gioi.svg      bản đồ
-public/audio/                 file thu âm sách nói (chuong-01.mp3, ...)
+public/audio/                 sách nói: chuong-01.mp3 (+ chuong-01.json nếu do Piper tạo)
 ```
 
 Mọi cài đặt và chỗ đọc của người đọc chỉ lưu trong trình duyệt của chính họ (localStorage), không gửi đi đâu.

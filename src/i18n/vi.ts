@@ -40,6 +40,7 @@ export const vi = {
   pageHint: 'Chạm mép trái hoặc phải, vuốt ngang, hoặc dùng phím ← → để lật trang.',
   listenStart: 'Nghe chương',
   listenRecorded: 'Bản thu âm',
+  listenSynth: 'Giọng đọc tổng hợp: Piper, giọng VAIS-1000 (CC BY 4.0)',
   listenVoice: 'Giọng đọc của máy',
   listenNoVoice: 'Máy này chưa có giọng đọc tiếng Việt',
   listenPlayer: 'Trình nghe chương',

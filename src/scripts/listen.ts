@@ -80,7 +80,11 @@ function init() {
   if (!kind) return; // trình duyệt không đọc được: không hiện nút
   player.dataset.kind = kind;
   box.hidden = false;
-  kindEl.textContent = (kind === 'audio' ? kindEl.dataset.recorded : kindEl.dataset.voice) ?? '';
+  // mốc thời gian bắt đầu của từng đoạn trong file (có khi file do scripts/make_audio.py tạo)
+  const starts: number[] = JSON.parse(player.dataset.starts || '[]');
+  if (kind === 'audio' && starts.length) player.dataset.para = '';
+  const audioLabel = player.dataset.synth != null ? kindEl.dataset.synth : kindEl.dataset.recorded;
+  kindEl.textContent = (kind === 'audio' ? audioLabel : kindEl.dataset.voice) ?? '';
 
   const q = <T extends HTMLElement>(sel: string) => player.querySelector<T>(sel)!;
   const toggle = q<HTMLButtonElement>('[data-pl-toggle]');
@@ -96,6 +100,20 @@ function init() {
 
   let open = false;
   let playing = false;
+
+  // ---------- Đoạn đang đọc: làm sáng và đưa vào tầm mắt ----------
+  const units = [...article.querySelectorAll<HTMLElement>('[data-p]')];
+  let lastUserScroll = 0;
+  for (const ev of ['wheel', 'touchmove'] as const) {
+    addEventListener(ev, () => (lastUserScroll = Date.now()), { passive: true });
+  }
+  function highlight(i: number, follow: boolean) {
+    units.forEach((u, k) => u.classList.toggle('is-spoken', k === i));
+    // người đọc vừa tự cuộn thì để yên, không giành lại màn hình
+    if (follow && units[i] && Date.now() - lastUserScroll > 4000) {
+      document.dispatchEvent(new CustomEvent('reader:follow', { detail: units[i] }));
+    }
+  }
 
   // Chế độ lật trang: trình nghe nằm trong bố cục (trên thanh lật trang), nên phải chia trang lại
   const relayout = () => document.dispatchEvent(new Event('reader:relayout'));
@@ -161,8 +179,30 @@ function init() {
       if (t > 0 && t < audio.duration - 5) audio.currentTime = t;
       paint();
     });
+    // file có mốc từng đoạn: làm sáng đoạn đang đọc như khi dùng giọng máy
+    let cur = -1;
+    const syncPara = () => {
+      if (!starts.length) return;
+      const t = audio.currentTime + 0.05;
+      let i = -1;
+      while (i + 1 < starts.length && starts[i + 1] <= t) i++;
+      if (i !== cur) {
+        cur = i;
+        highlight(i, playing);
+      }
+    };
+    const toPara = (delta: number) => {
+      if (!starts.length) return;
+      const i = Math.min(Math.max(0, cur + delta), starts.length - 1);
+      audio.currentTime = starts[i];
+      paint();
+      syncPara();
+    };
+    q('[data-pl-prev]').addEventListener('click', () => toPara(-1));
+    q('[data-pl-next]').addEventListener('click', () => toPara(1));
     audio.addEventListener('timeupdate', () => {
       paint();
+      syncPara();
       if (Date.now() - lastSave > 3000) {
         lastSave = Date.now();
         mine().t = Math.floor(audio.currentTime);
@@ -176,6 +216,8 @@ function init() {
       save(store);
     });
     audio.addEventListener('ended', () => {
+      highlight(-1, false);
+      cur = -1;
       mine().t = 0;
       save(store);
       pos.textContent = pos.dataset.end ?? '';
@@ -229,12 +271,10 @@ function init() {
   // ---------- Giọng đọc của máy ----------
   function ttsEngine(): Engine {
     const synth = window.speechSynthesis;
-    const units = [...article!.querySelectorAll<HTMLElement>('[data-p]')];
     let idx = Math.min(Math.max(0, mine().p ?? 0), Math.max(0, units.length - 1));
     let voice: SpeechSynthesisVoice | null = null;
     /** Mỗi lần bắt đầu đọc lại thì tăng lên; các lần đọc cũ bị hủy nhận ra mình đã lỗi thời. */
     let gen = 0;
-    let lastUserScroll = 0;
     let lock: WakeLockSentinel | null = null;
 
     // Chọn giọng tiếng Việt, ưu tiên giọng tự nhiên (Natural / Online / Premium / Enhanced)
@@ -259,19 +299,11 @@ function init() {
     paint();
 
     function mark(i: number, follow: boolean) {
-      units.forEach((u) => u.classList.remove('is-spoken'));
       idx = i;
-      units[i]?.classList.add('is-spoken');
       mine().p = i;
       save(store);
       paint();
-      // người đọc vừa tự cuộn thì để yên, không giành lại màn hình
-      if (follow && units[i] && Date.now() - lastUserScroll > 4000) {
-        document.dispatchEvent(new CustomEvent('reader:follow', { detail: units[i] }));
-      }
-    }
-    for (const ev of ['wheel', 'touchmove'] as const) {
-      addEventListener(ev, () => (lastUserScroll = Date.now()), { passive: true });
+      highlight(i, follow);
     }
 
     async function wake(on: boolean) {
@@ -323,7 +355,7 @@ function init() {
     function finish() {
       setPlaying(false);
       wake(false);
-      units.forEach((u) => u.classList.remove('is-spoken'));
+      highlight(-1, false);
       idx = 0;
       mine().p = 0;
       save(store);

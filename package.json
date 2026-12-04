@@ -8,7 +8,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "sync": "node scripts/sync.mjs"
+    "sync": "node scripts/sync.mjs",
+    "audio": "node scripts/audio.mjs",
+    "audio:setup": "node scripts/audio.mjs setup"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",

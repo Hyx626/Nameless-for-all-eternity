@@ -8,3 +8,6 @@ dist/
 
 # Bản mô tả gửi cho Claude: có nhắc tên thư mục bản thảo, không đưa lên repo công khai
 Prompt-Website-Nameless.md
+
+# Piper (tạo sách nói): môi trường Python và giọng đọc, chỉ nằm trên máy
+.tts/

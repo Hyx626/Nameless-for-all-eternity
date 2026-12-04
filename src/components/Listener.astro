@@ -9,24 +9,28 @@ interface Props {
   lang: Lang;
   /** đường dẫn file thu âm của chương, nếu có */
   src?: string;
+  /** mốc giây bắt đầu từng đoạn trong file (file do Piper tạo có sẵn) */
+  starts?: number[];
+  /** file do máy tổng hợp giọng (Piper), không phải người thu */
+  synth?: boolean;
   /** tên chương, hiện trên màn hình khóa khi phát file thu âm */
   title: string;
 }
-const { lang, src, title } = Astro.props;
+const { lang, src, title, starts, synth } = Astro.props;
 const t = useT(lang);
 ---
-<div class="player" data-player data-src={src} data-title={title} data-book={t.siteTitle} hidden role="region" aria-label={t.listenPlayer}>
+<div class="player" data-player data-src={src} data-starts={starts?.length ? JSON.stringify(starts) : undefined} data-synth={synth ? '' : undefined} data-title={title} data-book={t.siteTitle} hidden role="region" aria-label={t.listenPlayer}>
   <button type="button" class="player__btn" data-only="audio" data-pl-back aria-label={t.listenBack}>
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.5 6.5 6 12l5.5 5.5M18 6.5 12.5 12l5.5 5.5" /></svg>
   </button>
-  <button type="button" class="player__btn" data-only="tts" data-pl-prev aria-label={t.listenPrev}>
+  <button type="button" class="player__btn" data-only="para" data-pl-prev aria-label={t.listenPrev}>
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6v12" /><path class="solid" d="M18 6.5v11l-8.5-5.5z" /></svg>
   </button>
   <button type="button" class="player__btn player__main" data-pl-toggle aria-label={t.listenPlay} data-play={t.listenPlay} data-pause={t.listenPause}>
     <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="solid" d="M8.5 5.5v13l10.5-6.5z" /></svg>
     <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="solid" d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" /></svg>
   </button>
-  <button type="button" class="player__btn" data-only="tts" data-pl-next aria-label={t.listenNext}>
+  <button type="button" class="player__btn" data-only="para" data-pl-next aria-label={t.listenNext}>
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.5 6v12" /><path class="solid" d="M6 6.5v11l8.5-5.5z" /></svg>
   </button>
   <button type="button" class="player__btn" data-only="audio" data-pl-fwd aria-label={t.listenFwd}>
@@ -73,6 +77,9 @@ const t = useT(lang);
 
   .player:not([data-kind='audio']) [data-only='audio'],
   .player:not([data-kind='tts']) [data-only='tts'] { display: none; }
+  /* nút theo đoạn: giọng máy, hoặc file có mốc từng đoạn (khi đó bỏ nút lùi/tới 15 giây cho gọn) */
+  .player:not([data-kind='tts']):not([data-para]) [data-only='para'] { display: none; }
+  .player[data-para] :is([data-pl-back], [data-pl-fwd]) { display: none; }
 
   .player__btn {
     flex: none;
