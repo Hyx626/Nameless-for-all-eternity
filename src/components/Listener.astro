@@ -1,0 +1,192 @@
+---
+// Thanh nghe chương ở đáy màn hình. Hiện khi bấm "Nghe chương" (ListenButton).
+// Có file thu âm thì điều khiển kiểu trình phát (lùi/tới 15 giây, kéo vị trí);
+// không có thì đọc bằng giọng của máy, điều khiển theo từng đoạn văn.
+// Logic ở src/scripts/listen.ts.
+import { useT, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  /** đường dẫn file thu âm của chương, nếu có */
+  src?: string;
+  /** tên chương, hiện trên màn hình khóa khi phát file thu âm */
+  title: string;
+}
+const { lang, src, title } = Astro.props;
+const t = useT(lang);
+---
+<div class="player" data-player data-src={src} data-title={title} data-book={t.siteTitle} hidden role="region" aria-label={t.listenPlayer}>
+  <button type="button" class="player__btn" data-only="audio" data-pl-back aria-label={t.listenBack}>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.5 6.5 6 12l5.5 5.5M18 6.5 12.5 12l5.5 5.5" /></svg>
+  </button>
+  <button type="button" class="player__btn" data-only="tts" data-pl-prev aria-label={t.listenPrev}>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6v12" /><path class="solid" d="M18 6.5v11l-8.5-5.5z" /></svg>
+  </button>
+  <button type="button" class="player__btn player__main" data-pl-toggle aria-label={t.listenPlay} data-play={t.listenPlay} data-pause={t.listenPause}>
+    <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="solid" d="M8.5 5.5v13l10.5-6.5z" /></svg>
+    <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="solid" d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" /></svg>
+  </button>
+  <button type="button" class="player__btn" data-only="tts" data-pl-next aria-label={t.listenNext}>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.5 6v12" /><path class="solid" d="M6 6.5v11l8.5-5.5z" /></svg>
+  </button>
+  <button type="button" class="player__btn" data-only="audio" data-pl-fwd aria-label={t.listenFwd}>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.5 6.5 18 12l-5.5 5.5M6 6.5l5.5 5.5L6 17.5" /></svg>
+  </button>
+
+  <div class="player__track">
+    <input type="range" class="player__seek" data-only="audio" data-pl-seek min="0" max="1000" step="1" value="0" aria-label={t.listenSeek} />
+    <span class="player__line" data-only="tts" aria-hidden="true"><span data-pl-line></span></span>
+    <span class="player__pos" data-pl-pos data-template={t.listenPara} data-end={t.listenEnd} aria-live="off"></span>
+  </div>
+
+  <button type="button" class="player__speed" data-pl-speed aria-label={t.listenSpeed}>1×</button>
+  <button type="button" class="player__btn" data-pl-close aria-label={t.listenClose}>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17" /></svg>
+  </button>
+</div>
+
+<script>
+  import '../scripts/listen';
+</script>
+
+<style>
+  .player {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 26;
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.3rem max(var(--gutter), env(safe-area-inset-right, 0px)) calc(0.3rem + env(safe-area-inset-bottom, 0px)) max(var(--gutter), env(safe-area-inset-left, 0px));
+    background: var(--bg-raised);
+    border-top: 1px solid var(--line-warm);
+    font-family: var(--font-ui);
+    animation: player-in var(--slow) var(--ease);
+  }
+  .player[hidden] { display: none; }
+  @keyframes player-in { from { opacity: 0; } }
+
+  /* Chế độ lật trang: nằm trong bố cục, ngay trên thanh lật trang, để không che chữ */
+  :global(html[data-mode='page']) .player { position: static; border-bottom: 1px solid var(--line-faint); padding-bottom: 0.3rem; }
+
+  .player:not([data-kind='audio']) [data-only='audio'],
+  .player:not([data-kind='tts']) [data-only='tts'] { display: none; }
+
+  .player__btn {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 160ms var(--ease), transform 120ms var(--ease-out);
+  }
+  .player__btn:active { transform: scale(0.92); color: var(--text); }
+  .player__btn svg {
+    width: 1.35rem;
+    height: 1.35rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .player__btn svg .solid { fill: currentColor; stroke: none; }
+
+  /* nút phát: viền tròn mảnh, màu chữ chính */
+  .player__main { color: var(--text); border: 1px solid var(--line-warm); border-radius: 50%; margin-inline: 0.15rem; }
+  .player__main .i-pause { display: none; }
+  .player.is-playing .player__main .i-play { display: none; }
+  .player.is-playing .player__main .i-pause { display: block; }
+
+  .player__track {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 0.1rem;
+    padding-inline: 0.5rem;
+  }
+  .player__pos {
+    font-size: 0.85rem;
+    line-height: 1.2;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* thanh tiến độ khi đọc bằng giọng máy: vạch mảnh, phần đã đọc màu nắng chiều */
+  .player__line { display: block; height: 2px; background: var(--line-faint); overflow: hidden; }
+  .player__line span {
+    display: block;
+    height: 100%;
+    background: var(--ember);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 400ms var(--ease-out);
+  }
+
+  /* thanh kéo vị trí khi phát bản thu: vạch mảnh, núm hình thoi */
+  .player__seek {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 1.5rem;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  .player__seek::-webkit-slider-runnable-track {
+    height: 2px;
+    background: linear-gradient(to right, var(--ember) var(--pct, 0%), var(--line-faint) var(--pct, 0%));
+  }
+  .player__seek::-moz-range-track { height: 2px; background: var(--line-faint); }
+  .player__seek::-moz-range-progress { height: 2px; background: var(--ember); }
+  .player__seek::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-top: calc(1px - 0.35rem);
+    background: var(--ember);
+    border: 0;
+    rotate: 45deg;
+  }
+  .player__seek::-moz-range-thumb { width: 0.7rem; height: 0.7rem; background: var(--ember); border: 0; border-radius: 0; rotate: 45deg; }
+  .player__seek:focus-visible { outline-offset: 0; }
+
+  .player__speed {
+    flex: none;
+    min-width: 3rem;
+    min-height: 2.75rem;
+    padding: 0 0.4rem;
+    background: transparent;
+    border: 0;
+    color: var(--text-muted);
+    font-family: var(--font-ui);
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .player__btn:hover, .player__speed:hover { color: var(--text); }
+  }
+
+  /* Chế độ cuộn: chừa chỗ ở đáy trang cho thanh nghe, đẩy nút "Aa" lên trên thanh */
+  :global(html.is-listening:not([data-mode='page']) body.reader) { padding-bottom: 4rem; }
+  :global(html.is-listening:not([data-mode='page']) .settings-toggle) {
+    bottom: calc(4.4rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Đoạn đang được đọc: vạch màu nắng chiều bên lề trái */
+  :global(.prose [data-p]) { transition: box-shadow 300ms var(--ease); }
+  :global(.prose [data-p].is-spoken) { box-shadow: -0.9em 0 0 -0.75em var(--ember); }
+</style>

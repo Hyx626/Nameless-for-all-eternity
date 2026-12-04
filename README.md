@@ -172,6 +172,24 @@ Nội dung tiếng Việt viết ở đây, dùng Markdown như khi viết chư�
 
 Thay file `public/maps/the-gioi.svg` bằng bản mới và giữ nguyên tên file. Nên dùng phông có đủ dấu tiếng Việt trong SVG (ví dụ `'Times New Roman', 'Noto Serif', serif`), vì Georgia làm lệch dấu chồng như "ồ", "ễ".
 
+## 5b. Sách nói (nghe chương)
+
+Đầu mỗi chương có nút **Nghe chương**. Trang tự chọn cách phát:
+
+- **Có file thu âm:** phát file đó. Tắt màn hình vẫn phát tiếp, điều khiển được từ màn hình khóa và tai nghe.
+- **Chưa có file:** đọc bằng giọng tiếng Việt có sẵn của máy người đọc. Đoạn đang đọc có vạch sáng bên lề, trang tự cuộn (hoặc tự lật) theo. Máy nào không có giọng tiếng Việt thì nút bị mờ đi kèm dòng ghi chú.
+
+Để thêm bản thu cho một chương, đặt file vào `public/audio/`, đặt tên theo số chương có hai chữ số:
+
+```
+public/audio/chuong-01.mp3
+public/audio/chuong-02.mp3
+```
+
+Nhận cả `.mp3`, `.m4a`, `.ogg`. Không phải sửa gì khác: lần build sau, trang chương đó tự dùng file thu âm thay cho giọng máy. Gợi ý: xuất MP3 mono, 64–96 kbps là đủ cho giọng đọc (mỗi phút chưa tới 1 MB). GitHub không nhận file trên 100 MB.
+
+Chỗ đang nghe dở và tốc độ nghe được lưu trong trình duyệt của người đọc, giống chỗ đọc.
+
 ---
 
 ## 6. Đưa trang lên mạng
@@ -283,9 +301,10 @@ src/views/                    bố cục từng loại trang (dùng chung cho ti
 src/pages/                    địa chỉ các trang; en/ là giao diện tiếng Anh
 src/components/               phần dùng chung: bảng tùy chỉnh, bình luận, khóa Codex...
 src/i18n/vi.ts, en.ts         toàn bộ chữ trên giao diện, hai thứ tiếng
-src/scripts/                  nhớ chỗ đọc, lật trang, lưu cài đặt
+src/scripts/                  nhớ chỗ đọc, lật trang, lưu cài đặt, nghe chương
 src/styles/                   màu, phông chữ, kiểu chữ
 public/maps/the-gioi.svg      bản đồ
+public/audio/                 file thu âm sách nói (chuong-01.mp3, ...)
 ```
 
 Mọi cài đặt và chỗ đọc của người đọc chỉ lưu trong trình duyệt của chính họ (localStorage), không gửi đi đâu.

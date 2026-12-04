@@ -229,6 +229,31 @@ function init(article: HTMLElement) {
   document.addEventListener('reader:settings', () => {
     requestAnimationFrame(() => (isPaged() ? enterPaged() : enterScroll(true)));
   });
+  // Thanh nghe chương hiện / ẩn: ở chế độ lật trang khung trang đổi cao, phải chia trang lại
+  document.addEventListener('reader:relayout', () => {
+    requestAnimationFrame(() => {
+      if (isPaged()) enterPaged();
+    });
+  });
+  // Đang nghe bằng giọng máy: đưa đoạn đang đọc vào tầm mắt (lật tới trang của nó, hoặc cuộn tới)
+  document.addEventListener('reader:follow', (e) => {
+    const el = (e as CustomEvent<HTMLElement>).detail;
+    if (!el) return;
+    dismissPrompt();
+    if (isPaged()) {
+      const p = pageOf(el);
+      if (p !== page) jump(p);
+      return;
+    }
+    const r = el.getBoundingClientRect();
+    const bottom = window.innerHeight - 80; // chừa chỗ thanh nghe ở đáy
+    if (r.top < window.innerHeight * TOP_OFFSET || r.bottom > bottom) {
+      window.scrollTo({
+        top: window.scrollY + r.top - window.innerHeight * 0.3,
+        behavior: reducedMotion() ? 'auto' : 'smooth',
+      });
+    }
+  });
 
 
   prevBtn.addEventListener('click', () => turn(-1));

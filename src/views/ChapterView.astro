@@ -7,7 +7,11 @@ import ReaderSettings from '../components/ReaderSettings.astro';
 import LangSwitch from '../components/LangSwitch.astro';
 import Comments from '../components/Comments.astro';
 import StoryWarning from '../components/StoryWarning.astro';
-import { useT, fill, href, type Lang } from '../i18n';
+import ListenButton from '../components/ListenButton.astro';
+import Listener from '../components/Listener.astro';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { useT, fill, href, withBase, type Lang } from '../i18n';
 import { chapterUrl, chapterTitle, chapterOpening, chapterOgImage, type Chapter } from '../lib/chapters';
 import '../styles/prose.css';
 
@@ -22,6 +26,12 @@ const t = useT(lang);
 const { Content } = await render(chapter);
 const { number, titleVi, titleEn, draft } = chapter.data;
 const label = fill(t.chapter, { n: number });
+// Bản thu âm của chương (nếu có): public/audio/chuong-01.mp3 (hoặc .m4a / .ogg). Không có thì
+// trang dùng giọng đọc của máy. Xem README, phần "Sách nói".
+const audioFile = ['mp3', 'm4a', 'ogg']
+  .map((ext) => `audio/chuong-${String(number).padStart(2, '0')}.${ext}`)
+  .find((f) => existsSync(path.join(process.cwd(), 'public', f)));
+const audioSrc = audioFile ? withBase(`/${audioFile}`) : undefined;
 ---
 <Base
   lang={lang}
@@ -112,6 +122,7 @@ const label = fill(t.chapter, { n: number });
         <h1 class="chapter__title">{titleVi}</h1>
       )}
       {t.chapterInVietnamese && <p class="chapter__lang-note" lang={lang}>{t.chapterInVietnamese}</p>}
+      <div lang={lang}><ListenButton lang={lang} /></div>
     </header>
     <div class="prose">
       <Content />
@@ -145,6 +156,9 @@ const label = fill(t.chapter, { n: number });
   </div>
 
   <Comments lang={lang} term={`chuong-${number}`} />
+
+  <!-- Thanh nghe chương: đặt trước thanh lật trang để ở chế độ lật trang nó nằm ngay trên thanh đó -->
+  <Listener slot="after" lang={lang} src={audioSrc} title={`${label}: ${chapterTitle(chapter, lang)}`} />
 
   <!-- Thanh lật trang: chỉ hiện ở chế độ lật trang -->
   <div slot="after" class="pagebar" data-pagebar>
