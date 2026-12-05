@@ -14,6 +14,16 @@ Cậu đổi chân đứng.
 
 Đêm qua cậu ngủ ngồi dưới gầm một cây cầu gỗ bỏ hoang ở bờ sông, cạnh một đống lửa nhỏ cậu không dám để to, cái thùng kẹp giữa hai đầu gối. Người cầm đèn thì đã qua cổng ngay trước giờ đóng cổng. Hắn có ngựa. Trong khi cậu lội suối và ngủ dưới gầm cầu, hắn đã ngủ trong thành, dưới một mái nhà, với một cái tên cậu chưa nghe bao giờ.
 
+Lúc nhóm lửa, cậu đã nói tới lối khác. Xuống hạ lưu nửa ngày đường, sông đóng băng kín từ bờ này sang bờ kia, dân buôn muối lậu vẫn dắt la qua. Không cổng, không sổ.
+
+Nàng nhìn về phía thành, nơi mấy ngọn đèn tuần đi dọc mép những đường băng giáo hội đã phá.
+
+"Vào bằng lối không có sổ," nàng nói, "thì luật của thành ấy không đứng sau ngươi."
+
+"Cô biết luật thành ấy à?"
+
+Nàng lắc đầu. "Không. Nhưng không có tên trong sổ thì chắc chắn không."
+
 ---
 
 Cổng Sổ là một dãy nhà đá thấp nối với đầu cầu. Cái cầu băng qua sông lớn bằng mười hai nhịp đá, và bên kia cầu là Concordia: tường thành xám, mái ngói đỏ phủ tuyết, khói từ hàng trăm ống khói đứng thẳng lên trong trời lặng gió. Kaelen chưa bao giờ thấy nhiều khói đến thế ở một chỗ.
@@ -32,7 +42,7 @@ Gần cửa Cổng Sổ, hai người đánh xe từ bên ấy sang đứng hút
 
 Người kia nhún vai, rít một hơi thuốc.
 
-Kaelen ôm cái thùng sát bụng. Nàng đứng sau cậu một bước, mũ trùm kéo thấp, hai tay giấu trong áo choàng. Từ lúc họ đứng vào hàng, những người phía trước lần lượt dạt ra, nhường lượt cho người sau mình, người này rồi người khác, cho tới khi trước mặt cậu chỉ còn một người. Không ai nói vì sao. Người đàn ông còn lại cũng đang cố lùi, nhưng thư lại đã vẫy ông lên.
+Kaelen ôm cái thùng sát bụng. Nàng đứng sau cậu một bước, mũ trùm kéo thấp tới mức chỉ còn thấy sống mũi và cằm, hai tay giấu trong áo choàng. Hàng nhích chậm. Người sau cậu dậm chân cho ấm, thở ra khói trắng. Không ai nhìn nàng lâu hơn nhìn một người đàn bà cao đứng trong hàng.
 
 ---
 
@@ -40,23 +50,39 @@ Người giữ sổ chừng sáu mươi. Ông ngồi sau bàn, lưng gù, tay tr
 
 Người đàn ông trước Kaelen ghi xong, trả phí, đi. Kaelen bước tới.
 
-Người giữ sổ ngẩng lên, thấy cậu, rồi thấy người đứng sau cậu.
+Người giữ sổ ngẩng lên, thấy cậu, rồi thấy người đứng sau cậu. Ông cúi xuống cuốn sổ ngay.
+
+"Giấy?"
+
+"Cháu không có giấy."
+
+Ông quay sang thư lại nói nhỏ một câu. Thư lại rút từ ngăn bàn ra một tờ giấy khác, dài hơn, kẻ nhiều ô hơn.
+
+Kaelen nhìn tờ giấy dài, rồi nhìn sang trang bên trái của cuốn sổ, chỗ dòng *Hans Weber*. Người cầm đèn có lẽ đã khai một cái tên giả. Cậu cũng có thể làm thế. Nhưng hắn biết tên cậu, biết mặt cậu từ mùa thu; hắn chỉ cần lật sổ là thấy cậu, dù cậu ghi tên gì. Cái tên giả không giấu được cậu khỏi hắn. Nó chỉ làm cậu thành kẻ khai man trong sổ của một thành phố mà cậu sắp phải nhờ luật của nó.
+
+Thư lại bắt đầu hỏi. Kaelen trả lời từng câu. Câu nào cũng thật. Tên cậu. Tên cha cậu. Nghề của cha. Làng: Spanndorf. Thư lại hỏi cha cậu bây giờ ở đâu. Kaelen nhìn xuống mặt bàn.
+
+Người giữ sổ cầm tờ giấy dài, chép sang cuốn sổ từng dòng. Chép xong, ông ngẩng lên, tới người đứng sau Kaelen.
 
 Ông đứng dậy.
 
-Ông đứng dậy chậm, chống một tay lên mép bàn, kiểu người già đứng dậy khi có người lớn tuổi hơn bước vào. Rồi ông đứng luôn như thế. Ông kéo cuốn sổ lại gần, cầm bút, và viết trong tư thế đứng, lưng thẳng, hai gót chân sát nhau. Thư lại ngồi bên cạnh ngước lên nhìn ông, rồi nhìn theo hướng ông không nhìn, và cũng đứng dậy.
+Ông đứng dậy chậm, chống một tay lên mép bàn, kiểu người già đứng dậy khi có người lớn tuổi hơn bước vào. Rồi ông đứng luôn như thế. Ông kéo cuốn sổ lại gần, cầm bút, và viết trong tư thế đứng, lưng thẳng, hai gót chân sát nhau. Thư lại ngồi bên cạnh ngước lên nhìn ông, chờ một câu giải thích, không thấy, rồi cúi xuống tờ giấy của mình.
 
 "Đến từ đâu?" người giữ sổ hỏi. Ông hỏi vào trang giấy.
 
 Nàng im.
 
-Ông viết. *Đến từ: không rõ.*
+"Chị cháu," Kaelen nói. Câu ấy ra khỏi miệng trước khi cậu kịp nghĩ. "Cùng làng với cháu. Chị ấy không nói được."
+
+Ngọn bút đứng lại một nhịp trên giấy. Rồi ông viết. *Đến từ: Spanndorf.*
 
 "Nghề?"
 
-Nàng im. Ông viết.
+"Làm việc nhà."
 
-Ô mô tả. Ông không bảo nàng hạ mũ trùm, cũng không ngẩng lên. Ông viết, nét chữ đều: *cao, gầy; tóc trắng, dài; mắt tím.* Mép mũ trùm của nàng vẫn kéo thấp, tóc vẫn khuất bên trong.
+Ông viết.
+
+Ô mô tả. Ông không bảo nàng hạ mũ trùm, cũng không ngẩng lên. Ông viết: *cao, gầy; đội mũ trùm.* Rồi ông kẻ một gạch ngang vào phần còn lại của ô, như những ô không ai khai.
 
 Một lần, đúng một lần, mắt người giữ sổ rời trang giấy. Nó không lên tới mặt nàng. Nó dừng ở cổ tay trái của nàng, chỗ cổ tay thò ra khỏi áo choàng khi nàng đổi tay giữ mép áo. Cổ tay ấy chỉ có mép tay áo pha lê, lấp lánh dưới len xám, ngoài ra không có gì. Mắt ông ở đó lâu hơn một cái chớp mắt, rồi quay về trang giấy.
 
@@ -66,39 +92,29 @@ Tới ô tên, ông nhấc ngọn bút khỏi giấy.
 
 Nàng im.
 
-Người giữ sổ chờ. Thư lại chờ. Hàng người sau lưng Kaelen không ai ho, không ai giậm chân cho ấm. Con gà mái trong lòng bà cụ cục cục một tiếng rồi thôi.
+Người giữ sổ chờ. Thư lại gõ móng tay lên mặt bàn. Sau lưng Kaelen có tiếng ho, tiếng ai đó càu nhàu rằng cái cổng này ngày nào cũng chậm như rùa. Con gà mái trong lòng bà cụ cục cục một tiếng rồi thôi.
 
-Ngọn bút đi xuống. Người giữ sổ viết hai chữ, nét đậm hơn những chữ khác.
+Ngọn bút đi xuống. Ông viết một nét, rồi một nét nữa. Nét chữ run, lệch khỏi dòng kẻ, đầu bút ấn mạnh rồi nhẹ hẳn đi. Kaelen đọc ngược từ bên này bàn: một chữ T, một chữ a chưa khép vòng, rồi một nét sổ của chữ H, bỏ dở giữa chừng.
 
-*Tai Họa.*
+Ngọn bút đứng lại ở đó. Bàn tay có vết sẹo móc câu đè lên mép sổ, các đốt ngón trắng bệch.
 
-Kaelen đọc hai chữ ấy ngược từ bên này bàn. Cái tên thật nằm ngay đầu lưỡi cậu, chỉ cần mở miệng. Cậu đã nghe nó đúng một lần, gần sáng, ngoài hiên nhà bà Hanne. Cả thành phố này, cả cái nước sau lưng cậu, không ai biết cái tên ấy ngoài cậu. Cậu giữ nó.
+Cái tên thật nằm ngay đầu lưỡi Kaelen. Cậu đã nghe nó đúng một lần, gần sáng, ngoài hiên nhà bà Hanne. Cả thành phố này, cả cái nước sau lưng cậu, không ai biết cái tên ấy ngoài cậu. Cậu giữ nó.
 
-Người giữ sổ thổi nhẹ cho khô mực. Những ô còn lại trên tờ in sẵn, ông tự kẻ vào một gạch ngang, mỗi ô một gạch, rồi lật sang dòng mới.
+"Marta," cậu nói.
 
-Cái ghế dành cho người khai vẫn để trống. Nàng không ngồi. Ông già cũng không. Kaelen đứng giữa hai người, và cậu không mở miệng.
+Người giữ sổ không ngẩng lên. Ông đặt ngòi bút xuống, cách mấy nét dở dang một khoảng, và viết, nét đều trở lại: *Marta.* Ông thổi nhẹ cho khô mực, kẻ một gạch ngang vào những ô còn lại, rồi lật sang dòng mới.
+
+Mấy nét run vẫn nằm đó, trước chữ *Marta*, như một chữ ai đó viết lỡ tay rồi thôi. Cho chính mình, cậu đã không dối. Cho nàng thì cậu vừa dối, và ông già để lời dối ấy đứng.
+
+Cái ghế dành cho người khai vẫn để trống. Nàng không ngồi. Ông già cũng không.
 
 ---
 
-Tới lượt cậu thì không nhanh như thế nữa.
+Người giữ sổ bảo cậu ra đứng cạnh bức tường chờ trưởng cổng duyệt.
 
-"Giấy?"
+Nàng không đứng chờ cùng cậu. Nàng lách qua hàng người, chậm, tới bức tường đối diện. Trên tường treo một tấm bảng gỗ lớn, sơn đen, chữ trắng, đầu bảng khắc huy hiệu thành: một cây cầu và hai cái cân. Nàng dừng trước tấm bảng.
 
-"Cháu không có giấy."
-
-Người giữ sổ ngồi xuống. Ông quay sang thư lại nói nhỏ một câu. Thư lại rút từ ngăn bàn ra một tờ giấy khác, dài hơn, kẻ nhiều ô hơn.
-
-Kaelen nhìn tờ giấy dài, rồi nhìn sang trang bên trái của cuốn sổ, chỗ dòng *Hans Weber* nằm bên kia gáy sổ, đối diện chữ *Tai Họa*. Người cầm đèn có lẽ đã khai một cái tên giả. Cậu cũng có thể làm thế. Nhưng hắn chỉ cần lật sổ, tìm dòng ngay dưới chữ *Tai Họa*, là thấy cậu, dù cậu ghi tên gì. Cái tên giả không giấu được cậu khỏi hắn. Nó chỉ làm cậu thành kẻ khai man trong sổ của một thành phố mà cậu sắp phải nhờ luật của nó.
-
-Thư lại bắt đầu hỏi. Kaelen trả lời từng câu. Câu nào cũng thật. Tên cậu. Tên cha cậu. Nghề của cha. Làng. Thư lại hỏi cha cậu bây giờ ở đâu. Kaelen nhìn xuống mặt bàn.
-
-Trong lúc ấy, nàng rời khỏi chỗ đứng sau lưng cậu.
-
-Nàng đi ngang qua căn phòng, chậm, tới bức tường đối diện. Hàng người dạt ra hai bên cho nàng đi, rồi khép lại sau lưng nàng, khép thưa hơn trước. Trên tường treo một tấm bảng gỗ lớn, sơn đen, chữ trắng, đầu bảng khắc huy hiệu thành: một cây cầu và hai cái cân. Nàng dừng trước tấm bảng.
-
-Suốt lúc thư lại hỏi, Kaelen chỉ thấy lưng nàng. Áo choàng xám tro, mũ trùm, đôi vai không động. Nàng đứng trước tấm bảng lâu tới mức thư lại đã viết kín nửa tờ giấy dài, và hai người lính cổng đứng gác ở cửa đã quay hẳn người về phía nàng, tay đặt lên chuôi gươm, rồi thả tay ra, rồi lại đặt lên.
-
-Người giữ sổ cầm tờ giấy dài, chép sang cuốn sổ từng dòng. Ông bảo cậu ra đứng cạnh bức tường chờ trưởng cổng duyệt. Kaelen đi ngang qua tấm bảng. Cậu chỉ kịp đọc hai dòng, hai dòng ở ngang tầm mắt, chỗ nàng đứng.
+Kaelen chỉ thấy lưng nàng. Áo choàng xám tro, mũ trùm, đôi vai không động. Nàng đứng trước tấm bảng lâu tới mức người giữ sổ đã ghi xong thêm ba lượt người. Kaelen đi sang, đứng cạnh nàng. Cậu chỉ kịp đọc hai dòng, hai dòng ở ngang tầm mắt, chỗ nàng đứng.
 
 *Điều 9. Thành không giao người cho nước khác chỉ vì có lệnh truy nã. Nước đòi người phải nộp đơn tại phiên hòa giải, niêm yết chứng cứ, và có người đứng tên chịu trách nhiệm về lời đòi.*
 
@@ -110,15 +126,15 @@ Nàng không quay đầu.
 
 "Muốn đòi ngươi ở đây thì phải có người đứng tên," nàng nói.
 
-Kaelen đứng sát vào tường, cạnh nàng. Bên này cầu, người cầm đèn ghi sổ bằng một cái tên có lẽ không phải của hắn; muốn bắt cậu ở đây, hắn, hay kẻ đứng sau hắn, sẽ phải đặt một cái tên lên tờ đơn, và cái tên ấy phải chịu trách nhiệm.
+Bên này cầu, người cầm đèn ghi sổ bằng một cái tên có lẽ không phải của hắn; muốn bắt cậu ở đây, hắn, hay kẻ đứng sau hắn, sẽ phải đặt một cái tên lên tờ đơn, và cái tên ấy phải chịu trách nhiệm.
 
 Ở bàn trưởng cổng sát cửa, thư lại đọc to dòng của cậu: *Kaelen, con Roder, thợ mộc, Spanndorf.* Bàn bên cạnh, một người đàn ông mặc áo dạ xanh đang ký dở một tờ giấy. Ngòi bút ông đứng lại giữa một nét. Ông rắc cát lên chỗ mực loang, thổi đi, ký tiếp.
 
 ---
 
-Trưởng cổng duyệt cho qua cầu. Tờ của nàng thì ông ký mà không đọc. Ô *nơi ở, người bảo lãnh* trên tờ giấy dài vẫn để trống. Người giữ sổ gọi cậu lại bàn, đẩy cuốn sổ sang cho cậu điểm chỉ bên cạnh dòng của mình. Rồi ông ngẩng lên, và lần đầu tiên ông nhìn thẳng vào cậu.
+Trưởng cổng duyệt cho qua cầu. Ô *nơi ở, người bảo lãnh* trên tờ giấy dài vẫn để trống. Người giữ sổ gọi cậu lại bàn, đẩy cuốn sổ sang cho cậu điểm chỉ bên cạnh dòng của mình. Rồi ông ngẩng lên, và lần đầu tiên ông nhìn thẳng vào cậu.
 
-"Nhà cháu không ai đi cùng à?"
+"Ngoài chị cháu," ông nói, giọng không đổi, "nhà cháu không ai đi cùng à?"
 
 Kaelen không trả lời.
 
@@ -156,7 +172,7 @@ Người đàn ông đưa tờ giấy cho người gầy nhom, chỉ về phía 
 
 Rồi ông ngẩng lên.
 
-Nàng đã quay lại đứng sau lưng Kaelen. Vos đứng dậy ngay, cúi đầu chào, kiểu chào của người bán hàng với một khách hàng chưa biết sẽ mua gì. Ông không lùi lại. Ông ngồi xuống, ký, thổi cho khô.
+Nàng đã quay lại đứng sau lưng Kaelen. Vos đứng dậy ngay, cúi đầu chào, kiểu chào của người bán hàng với một khách hàng chưa biết sẽ mua gì. Ông ngồi xuống, ký, thổi cho khô.
 
 Ông rút trong túi áo ra một ổ bánh mì đen gói giấy dầu, bẻ một mẩu đưa cho Kaelen. Ổ bánh gãy gọn trong tay ông, không một vụn rơi xuống bàn.
 
@@ -165,6 +181,8 @@ Nàng đã quay lại đứng sau lưng Kaelen. Vos đứng dậy ngay, cúi đ�
 Kaelen cầm mẩu bánh. Nó còn ấm. Cậu cắn một miếng, và mãi tới khi miếng bánh trôi xuống cổ họng, cậu mới nhớ ra đó là thứ đầu tiên cậu ăn từ tối hôm kia.
 
 Ông vẫy thằng bé đưa tin ngồi xổm cạnh chân bàn, nói nhỏ vào tai nó một câu. Thằng bé chạy lên cầu trước họ. Vos đã quay sang người tiếp theo trong hàng.
+
+Người giữ sổ gọi hai người lính gác cửa lại, nói một câu ngắn. Kaelen chỉ nghe được nửa sau: "…về tận chỗ trọ. Rồi cứ theo cô ấy. Ai hỏi thì bảo lệnh tôi." Hai người lính nhìn nhau, nhìn cái mũ trùm, không hiểu, nhưng gật đầu.
 
 <p align="center">* * *</p>
 
@@ -186,9 +204,9 @@ Thứ váy pha lê dưới áo choàng suốt bốn ngày qua thì không thấy
 
 ---
 
-Kaelen ăn hết mẩu bánh, uống nửa bình nước, rồi ôm cái thùng xuống cầu thang. Nàng đi theo.
+Kaelen ăn hết mẩu bánh, uống nửa bình nước, rồi ôm cái thùng xuống cầu thang. Nàng kéo mũ trùm lên, thấp như lúc ở cổng, rồi đi theo.
 
-Hai người lính cổng đang đứng dưới chân cầu thang. Họ đã đi theo từ Cổng Sổ, cách mười bước, không giấu. Lúc nàng xuống tới bậc cuối, họ lùi ra thêm hai bước, rồi đi theo, vẫn mười bước.
+Hai người lính cổng vẫn đứng dưới chân cầu thang, chỗ họ đứng từ lúc đưa hai người về. Lúc nàng xuống tới bậc cuối, họ đi theo, cách mười bước, không giấu.
 
 Bến thùng nằm ở mạn hạ lưu, dưới chân thành, một dãy kho gỗ hai ba tầng chạy dọc bờ sông. Người khuân vác ngồi quanh mấy cái lò than đặt ngoài trời, hơ tay, chờ lượt dỡ hàng.
 
@@ -222,7 +240,7 @@ Kaelen đứng sững. Không ai ở Spanndorf gọi cha như thế.
 
 Ông lùi vào trong. Rồi ông nhìn qua vai Kaelen, ra đường.
 
-Nàng đứng giữa đường, cách cửa mấy bước, mũ trùm hạ trên vai, bím tóc trắng vắt qua ngực. Sau nàng, mười bước, là hai người lính cổng.
+Nàng đứng giữa đường, cách cửa mấy bước, mũ trùm kéo thấp. Sau nàng, mười bước, là hai người lính cổng.
 
 Mặt ông Joost tái đi. Ông không lùi, nhưng tay ông lại tìm tới mép cửa, nắm lấy.
 
@@ -278,13 +296,7 @@ Kaelen chờ ông nói tiếp. Ông không nói tiếp.
 
 Ông Joost hất cằm về phía cửa sổ.
 
-"Cô ta đi đâu có lính cổng theo đó," ông nói. "Đường của bố cháu với tôi sống được mười một năm là vì người của cổng không biết cái kho này có gì ngoài giấy. Hôm nay họ đứng trước cửa nhà tôi rồi. Mai họ sẽ hỏi xem cái kho đóng sách ở cuối bến có gì mà Tai Họa ghé vào."
-
-Ông nói hai chữ ấy nhỏ hơn mọi chữ khác.
-
-"Tôi già rồi," ông nói. "Tôi nhớ được hồi ấy. Không nhiều, nhưng nhớ."
-
-Ông không nói hồi ấy là hồi nào.
+"Cô ta đi đâu có lính cổng theo đó," ông nói. "Đường của bố cháu với tôi sống được mười một năm là vì người của cổng không biết cái kho này có gì ngoài giấy. Hôm nay họ đứng trước cửa nhà tôi rồi. Mai họ sẽ hỏi xem cái kho đóng sách ở cuối bến có gì mà người họ được lệnh theo lại ghé vào."
 
 "Tối nay," ông Joost nói lại. "Lúc gác bến đổi phiên đầu, sau khi chuông giảng đường đánh. Cháu tới một mình. Đừng mang cô ta. Đừng mang cái thùng. Thấy đèn treo ở cửa thì vào. Không thấy đèn thì về, đừng gõ."
 
