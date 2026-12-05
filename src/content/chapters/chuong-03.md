@@ -48,7 +48,15 @@ Kaelen ôm cái thùng sát bụng. Nàng đứng sau cậu một bước, mũ t
 
 Người giữ sổ chừng sáu mươi. Ông ngồi sau bàn, lưng gù, tay trái đè trang giấy, tay phải cầm bút. Râu tóc bạc, cắt ngắn sát da. Trên mu bàn tay phải có một vết sẹo cũ hình móc câu.
 
-Người đàn ông trước Kaelen ghi xong, trả phí, đi. Kaelen bước tới.
+Người đàn ông trước Kaelen ghi xong, trả phí cầu sau một hồi lầm bầm. Hắn là lái buôn, áo dạ tốt hơn mọi cái áo trong hàng, bên hông đeo một cái cặp da. Một người lính kiểm hàng chìa tay ra. Hắn mở cặp.
+
+Trong cặp là giấy, buộc từng xấp bằng dây gai. Người lính tháo dây một xấp, lật từng tờ. Hắn không đọc, chỉ nhìn vào một ô ở góc trên mỗi tờ. Tới tờ thứ năm thì tay hắn dừng. Hắn rút tờ ấy ra.
+
+"Mười bảy," người lái buôn nói nhanh. "Sang xuân là mười tám. Giấy mua đúng luật bên kia cầu."
+
+"Sang xuân thì sang xuân hẵng mang qua." Người lính gấp đôi tờ giấy, nhấc nắp cái hòm gỗ dưới gầm bàn kiểm, thả vào. Lúc nắp hòm mở, Kaelen thấy bên trong đã có giấy, nhiều hơn một tờ.
+
+Người lái buôn buộc lại xấp giấy, kẹp cặp vào nách, đi. Kaelen bước tới.
 
 Người giữ sổ ngẩng lên, thấy cậu, rồi thấy người đứng sau cậu. Ông cúi xuống cuốn sổ ngay.
 
@@ -112,21 +120,17 @@ Cái ghế dành cho người khai vẫn để trống. Nàng không ngồi. Ôn
 
 Người giữ sổ bảo cậu ra đứng cạnh bức tường chờ trưởng cổng duyệt.
 
-Nàng không đứng chờ cùng cậu. Nàng lách qua hàng người, chậm, tới bức tường đối diện. Trên tường treo một tấm bảng gỗ lớn, sơn đen, chữ trắng, đầu bảng khắc huy hiệu thành: một cây cầu và hai cái cân. Nàng dừng trước tấm bảng.
+Nàng không đứng chờ cùng cậu. Nàng lách qua hàng người, chậm, tới bức tường đối diện. Trên tường treo một tấm bảng gỗ lớn, sơn đen, chữ trắng. Đầu bảng khắc huy hiệu thành, một cây cầu và hai cái cân; dưới huy hiệu là mấy chữ to: *Lệ qua cổng.* Nàng dừng trước tấm bảng.
 
-Kaelen chỉ thấy lưng nàng. Áo choàng xám tro, mũ trùm, đôi vai không động. Nàng đứng trước tấm bảng lâu tới mức người giữ sổ đã ghi xong thêm ba lượt người. Kaelen đi sang, đứng cạnh nàng. Cậu chỉ kịp đọc hai dòng, hai dòng ở ngang tầm mắt, chỗ nàng đứng.
+Kaelen chỉ thấy lưng nàng. Áo choàng xám tro, mũ trùm, đôi vai không động. Nàng đứng trước tấm bảng lâu tới mức người giữ sổ đã ghi xong thêm ba lượt người. Mép mũ trùm nhích xuống từng chút, từ đầu bảng xuống chân bảng, rồi lại lên đầu bảng, rồi xuống lần nữa.
 
-*Điều 9. Thành không giao người cho nước khác chỉ vì có lệnh truy nã. Nước đòi người phải nộp đơn tại phiên hòa giải, niêm yết chứng cứ, và có người đứng tên chịu trách nhiệm về lời đòi.*
+Kaelen đi sang. Nàng dịch nửa bước, nhường cậu chỗ nàng vừa đứng.
 
-*Điều 14. Cấm dùng Khế Ước Phụ của người chưa đủ mười tám tuổi.*
+Nửa dưới tấm bảng, chỗ ngang vai người, chữ đã mòn, sơn trắng bong thành vảy dưới bao nhiêu vai áo người chờ cọ vào. Cậu đọc được một dòng, không trọn:
 
-Cậu đọc lướt dòng thứ hai, rồi quay lại đọc dòng thứ nhất.
+*Điều 9. Thành không giao người cho nước khác chỉ vì… phải nộp đơn tại phiên hòa giải… có người đứng tên chịu trách nhiệm…*
 
-Nàng không quay đầu.
-
-"Muốn đòi ngươi ở đây thì phải có người đứng tên," nàng nói.
-
-Bên này cầu, người cầm đèn ghi sổ bằng một cái tên có lẽ không phải của hắn; muốn bắt cậu ở đây, hắn, hay kẻ đứng sau hắn, sẽ phải đặt một cái tên lên tờ đơn, và cái tên ấy phải chịu trách nhiệm.
+Ngay dưới đó, một dòng mở đầu bằng *Giấy Khế Ước Phụ*, rồi bong hết, chỉ còn hai chữ cuối: *tịch thu.*
 
 Ở bàn trưởng cổng sát cửa, thư lại đọc to dòng của cậu: *Kaelen, con Roder, thợ mộc, Spanndorf.* Bàn bên cạnh, một người đàn ông mặc áo dạ xanh đang ký dở một tờ giấy. Ngòi bút ông đứng lại giữa một nét. Ông rắc cát lên chỗ mực loang, thổi đi, ký tiếp.
 
