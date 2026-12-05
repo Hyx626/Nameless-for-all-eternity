@@ -98,6 +98,9 @@ const rssHref = href(lang, '/rss.xml');
         });
       })();
     </script>
+    <!-- Đếm lượt xem ẩn danh bằng GoatCounter (không cookie, không lưu danh tính). Chỉ tác giả xem số liệu.
+         GoatCounter tự bỏ qua localhost nên build thử trên máy không bị đếm. -->
+    <script is:inline data-goatcounter="https://nameless.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
   </head>
   <body class={bodyClass}>
     <a class="skip" href="#noi-dung">{t.skipToContent}</a>
@@ -106,8 +109,25 @@ const rssHref = href(lang, '/rss.xml');
       <slot />
     </main>
     <slot name="after" />
+    {bodyClass !== 'reader' && (
+      <p class="stats-note">
+        {lang === 'en'
+          ? 'Page views are counted anonymously with GoatCounter, without cookies.'
+          : 'Trang dùng GoatCounter để đếm lượt xem ẩn danh, không cookie.'}
+      </p>
+    )}
     <script>
       import '../scripts/feedback';
     </script>
   </body>
 </html>
+
+<style>
+  .stats-note {
+    margin: 2.5rem auto 1.5rem;
+    padding: 0 1rem;
+    text-align: center;
+    font-size: 0.75rem;
+    opacity: 0.55;
+  }
+</style>
