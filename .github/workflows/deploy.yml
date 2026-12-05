@@ -1,6 +1,6 @@
 # Tự build và đưa trang lên GitHub Pages mỗi khi đẩy code lên nhánh main.
 # Chỉ dùng khi chọn GitHub Pages (xem README, mục "Đưa trang lên mạng").
-# Các giá trị SITE_URL, BASE_PATH, PUBLIC_GISCUS_* đặt trong
+# Các giá trị SITE_URL, BASE_PATH, PUBLIC_WALINE_SERVER_URL đặt trong
 # Settings → Secrets and variables → Actions → tab Variables của repo.
 name: Deploy lên GitHub Pages
 
@@ -32,10 +32,7 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL }}
           BASE_PATH: ${{ vars.BASE_PATH }}
-          PUBLIC_GISCUS_REPO: ${{ vars.PUBLIC_GISCUS_REPO }}
-          PUBLIC_GISCUS_REPO_ID: ${{ vars.PUBLIC_GISCUS_REPO_ID }}
-          PUBLIC_GISCUS_CATEGORY: ${{ vars.PUBLIC_GISCUS_CATEGORY }}
-          PUBLIC_GISCUS_CATEGORY_ID: ${{ vars.PUBLIC_GISCUS_CATEGORY_ID }}
+          PUBLIC_WALINE_SERVER_URL: ${{ vars.PUBLIC_WALINE_SERVER_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

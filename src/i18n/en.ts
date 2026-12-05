@@ -113,6 +113,6 @@ export const en: Dict = {
   storyCwBack: 'Back to home',
   commentsTitle: 'Comments',
   commentsLink: 'Comments on this chapter',
-  commentsNote: 'Comments are stored on GitHub Discussions; you need a GitHub account to post.',
+  commentsNote: 'Just add a name to comment; no account needed.',
   commentsOff: 'Comments will open once the story is online.',
 };

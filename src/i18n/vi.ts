@@ -116,6 +116,6 @@ export const vi = {
   storyCwBack: 'Quay lại trang chủ',
   commentsTitle: 'Bình luận',
   commentsLink: 'Bình luận về chương này',
-  commentsNote: 'Bình luận lưu trên GitHub Discussions; cần tài khoản GitHub để viết.',
+  commentsNote: 'Chỉ cần ghi tên là bình luận được, không cần tài khoản.',
   commentsOff: 'Bình luận sẽ mở khi truyện lên mạng.',
 };

@@ -1,11 +1,12 @@
 ---
-// Bình luận cuối chương, dùng Giscus (lưu bình luận trong GitHub Discussions).
+// Bình luận cuối chương, dùng Waline (máy chủ bình luận riêng của truyện, chạy miễn phí trên Vercel).
+// Người đọc chỉ cần ghi tên là bình luận được, không cần tài khoản.
 //
-// Cấu hình nằm trong .env (xem .env.example và README). Thiếu một trong bốn giá trị thì
-// không tải gì từ bên ngoài, chỉ hiện dòng báo bình luận chưa mở.
+// Cấu hình: PUBLIC_WALINE_SERVER_URL trong .env (xem .env.example và README, mục 7). Thiếu thì
+// không tải gì, chỉ hiện dòng báo bình luận chưa mở.
 //
-// Riêng tư: khung Giscus (giscus.app) chỉ được tải khi người đọc cuộn tới gần phần bình luận
-// hoặc bấm mở nó, không tải sẵn lúc mở trang.
+// Thư viện Waline nằm trong bản build của trang và chỉ được tải khi người đọc cuộn tới gần
+// phần bình luận hoặc bấm mở nó. Màu, chữ lấy theo nền đọc đang chọn.
 //
 // Hai chế độ đọc:
 //   - cuộn: phần bình luận nằm ngay dưới chương
@@ -14,19 +15,14 @@ import { useT, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
-  /** Mã chủ đề trên GitHub Discussions; hai giao diện vi/en dùng chung một chủ đề cho mỗi chương. */
+  /** Mã chủ đề bình luận; hai giao diện vi/en dùng chung một chủ đề cho mỗi chương. */
   term: string;
 }
 const { lang, term } = Astro.props;
 const t = useT(lang);
 
-const cfg = {
-  repo: import.meta.env.PUBLIC_GISCUS_REPO,
-  repoId: import.meta.env.PUBLIC_GISCUS_REPO_ID,
-  category: import.meta.env.PUBLIC_GISCUS_CATEGORY,
-  categoryId: import.meta.env.PUBLIC_GISCUS_CATEGORY_ID,
-};
-const enabled = Object.values(cfg).every((v) => typeof v === 'string' && v.trim() !== '');
+const server = (import.meta.env.PUBLIC_WALINE_SERVER_URL ?? '').trim().replace(/\/+$/, '');
+const enabled = server !== '';
 ---
 <section id="binh-luan" class="comments" aria-labelledby="comments-title">
   <h2 id="comments-title" class="comments__title">{t.commentsTitle}</h2>
@@ -36,15 +32,10 @@ const enabled = Object.values(cfg).every((v) => typeof v === 'string' && v.trim(
       <div
         class="comments__host"
         data-comments-host
-        data-repo={cfg.repo}
-        data-repo-id={cfg.repoId}
-        data-category={cfg.category}
-        data-category-id={cfg.categoryId}
+        data-server={server}
         data-term={term}
         data-lang={lang}
-      >
-        <div class="giscus"></div>
-      </div>
+      ></div>
     </>
   ) : (
     <p class="comments__off">{t.commentsOff}</p>
@@ -68,51 +59,73 @@ const enabled = Object.values(cfg).every((v) => typeof v === 'string' && v.trim(
   const root = document.documentElement;
   const isPaged = () => root.dataset.mode === 'page';
 
-  // Nội dung bình luận (khung Giscus hoặc dòng "chưa mở") chuyển qua lại giữa hai chỗ
+  // Nội dung bình luận (khung Waline hoặc dòng "chưa mở") chuyển qua lại giữa hai chỗ
   const body = [...section.children].filter((el) => el.id !== 'comments-title') as HTMLElement[];
   const host = section.querySelector<HTMLElement>('[data-comments-host]');
 
-  const giscusTheme = () => (root.dataset.theme === 'dark' ? 'transparent_dark' : 'light');
-
   let loaded = false;
-  function load() {
+  async function load() {
     if (!host || loaded) return;
     loaded = true;
     const d = host.dataset;
-    const s = document.createElement('script');
-    s.src = 'https://giscus.app/client.js';
-    s.async = true;
-    s.crossOrigin = 'anonymous';
-    const attrs: Record<string, string> = {
-      'data-repo': d.repo!,
-      'data-repo-id': d.repoId!,
-      'data-category': d.category!,
-      'data-category-id': d.categoryId!,
-      'data-mapping': 'specific',
-      'data-term': d.term!,
-      'data-strict': '1',
-      'data-reactions-enabled': '1',
-      'data-emit-metadata': '0',
-      'data-input-position': 'top',
-      'data-theme': giscusTheme(),
-      'data-lang': d.lang!,
-      'data-loading': 'lazy',
-    };
-    for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
-    host.append(s);
-  }
-
-  /** Đổi nền đọc thì đổi luôn giao diện khung Giscus cho hợp. */
-  function syncTheme() {
-    const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
-    frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme: giscusTheme() } } }, 'https://giscus.app');
+    // CSS của Waline: gói không khai báo kiểu cho đường dẫn này, nhưng Vite vẫn tải đúng file
+    // @ts-expect-error
+    const [{ init }] = await Promise.all([import('@waline/client'), import('@waline/client/style')]);
+    const vi = d.lang === 'vi';
+    init({
+      el: host,
+      serverURL: d.server!,
+      path: `/${d.term}`,
+      lang: vi ? 'vi-VN' : 'en-US',
+      locale: vi
+        ? {
+            placeholder: 'Viết bình luận…',
+            nick: 'Tên',
+            mail: 'Email ',
+            optional: 'không bắt buộc, không hiện ra',
+            sofa: 'Chưa có bình luận nào.',
+            latest: 'Mới nhất',
+            oldest: 'Cũ nhất',
+            hottest: 'Nhiều lượt thích',
+            admin: 'Tác giả',
+            commentUnderReview: 'Bình luận đã gửi, sẽ hiện sau khi được duyệt.',
+          }
+        : {
+            placeholder: 'Write a comment…',
+            nick: 'Name',
+            mail: 'Email ',
+            optional: 'optional, never shown',
+            sofa: 'No comments yet.',
+            latest: 'Newest',
+            oldest: 'Oldest',
+            hottest: 'Most liked',
+            admin: 'Author',
+            commentUnderReview: 'Comment sent; it will appear once approved.',
+          },
+      // Màu do CSS bên dưới lấy theo nền đọc, nên không dùng chế độ tối riêng của Waline
+      dark: false,
+      meta: ['nick', 'mail'],
+      requiredMeta: ['nick'],
+      // Tắt những phần tải hình, biểu tượng hay tìm ảnh từ dịch vụ ngoài
+      emoji: false,
+      search: false,
+      reaction: false,
+      imageUploader: false,
+      texRenderer: false,
+      pageview: false,
+      comment: false,
+      noCopyright: true,
+      noRss: true,
+      wordLimit: [0, 2000],
+      pageSize: 20,
+    });
   }
 
   function moveBody(to: HTMLElement) {
     if (body[0]?.parentElement !== to) to.append(...body);
   }
 
-  // Chế độ cuộn: tải Giscus khi người đọc cuộn tới gần cuối chương
+  // Chế độ cuộn: tải Waline khi người đọc cuộn tới gần cuối chương
   if (host && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver(
       (entries) => {
@@ -145,7 +158,6 @@ const enabled = Object.values(cfg).every((v) => typeof v === 'string' && v.trim(
 
   document.addEventListener('reader:settings', () => {
     if (!isPaged() && sheet.open) sheet.close();
-    syncTheme();
   });
 </script>
 
@@ -169,6 +181,37 @@ const enabled = Object.values(cfg).every((v) => typeof v === 'string' && v.trim(
   }
   .comments__note { margin-bottom: var(--space-3); }
   .comments__host { min-height: 6rem; }
+
+  /* Waline: màu và chữ lấy từ token của trang, nên tự đổi theo ba nền đọc */
+  .comments__host,
+  .comments-sheet {
+    --waline-font-size: 1rem;
+    --waline-white: var(--bg);
+    --waline-light-grey: var(--text-muted);
+    --waline-dark-grey: var(--text-muted);
+    --waline-theme-color: var(--ember);
+    --waline-active-color: var(--text);
+    --waline-color: var(--text);
+    --waline-bg-color: transparent;
+    --waline-bg-color-light: var(--bg-raised);
+    --waline-bg-color-hover: var(--bg-raised);
+    --waline-border-color: var(--line-faint);
+    --waline-disable-bg-color: var(--bg-raised);
+    --waline-disable-color: var(--text-muted);
+    --waline-code-bg-color: var(--bg-raised);
+    --waline-bq-color: var(--line-warm);
+    --waline-info-bg-color: transparent;
+    --waline-info-color: var(--text-muted);
+    --waline-badge-color: var(--ember);
+    --waline-border: 1px solid var(--line-faint);
+    --waline-avatar-radius: 0;
+    --waline-box-shadow: none;
+  }
+  .comments__host :global(.wl-panel) { margin: 0 0 var(--space-3); border-radius: 0; font-family: var(--font-ui); }
+  .comments__host :global(.wl-btn) { border-radius: 0; font-family: var(--font-ui); }
+  .comments__host :global(.wl-card) { font-family: var(--font-ui); }
+  .comments__host :global(.wl-content) { font-family: inherit; }
+  .comments__host :global(.wl-editor) { font-family: var(--font-ui); font-size: 1rem; }
 
   .comments-sheet {
     width: min(44rem, 100vw);

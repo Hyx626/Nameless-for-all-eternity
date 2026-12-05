@@ -221,7 +221,7 @@ Xong thì commit cả hai file trong `public/audio/` cùng chương. Sau này em
 
 ### 6.1 Trước hết: chuẩn bị repo công khai
 
-Cả GitHub Pages lẫn Giscus đều cần một repo GitHub **công khai**, nghĩa là ai cũng xem được mọi file trong đó, kể cả lịch sử các lần sửa. Vì vậy repo chỉ nên chứa **code web và các chương đã đăng**:
+GitHub Pages cần một repo GitHub **công khai**, nghĩa là ai cũng xem được mọi file trong đó, kể cả lịch sử các lần sửa. Vì vậy repo chỉ nên chứa **code web và các chương đã đăng**:
 
 - **Không** để tài liệu nội bộ (tóm tắt diễn biến, dàn ý, hồ sơ nhân vật, thế giới, rà soát...) vào thư mục dự án này.
 - `.env` (có đường dẫn trên máy em) và `Prompt-Website-Nameless.md` đã nằm trong `.gitignore`, nên Git sẽ bỏ qua.
@@ -277,42 +277,36 @@ Dự án đã có sẵn `netlify.toml`, nên Netlify tự biết cách build.
 3. Vào **Site configuration** → **Environment variables**, thêm `SITE_URL` là địa chỉ Netlify cấp, ví dụ `https://ten-trang.netlify.app`. Netlify đặt trang ở gốc tên miền nên **không** cần `BASE_PATH`.
 4. Mỗi lần em đẩy code lên GitHub, Netlify tự đăng lại.
 
-> Netlify không bắt buộc repo phải công khai. Nhưng nếu muốn có bình luận Giscus thì vẫn cần một repo công khai (xem mục 7).
+> Netlify không bắt buộc repo phải công khai.
 
 ---
 
-## 7. Bật bình luận Giscus
+## 7. Bật bình luận (Waline)
 
-Cuối mỗi chương có phần bình luận dùng [Giscus](https://giscus.app). Bình luận được lưu trong mục **Discussions** của một repo GitHub, và người đọc cần tài khoản GitHub để viết. Khi chưa cấu hình, trang chỉ hiện dòng "Bình luận sẽ mở khi truyện lên mạng." và không tải gì từ bên ngoài.
+Cuối mỗi chương có phần bình luận dùng [Waline](https://waline.js.org). Người đọc chỉ cần ghi tên là bình luận được, không cần tài khoản (email không bắt buộc và không hiện ra). Bình luận nằm trên một máy chủ Waline riêng của truyện, chạy miễn phí trên Vercel, dữ liệu lưu ở cơ sở dữ liệu Neon (cũng miễn phí). Khi chưa cấu hình, trang chỉ hiện dòng "Bình luận sẽ mở khi truyện lên mạng." và không tải gì.
 
-Điều kiện bắt buộc:
+### 7.1 Dựng máy chủ (một lần)
 
-- Repo phải **công khai** (Public).
-- Repo đã **bật Discussions**.
-- Repo đã **cài app Giscus**.
-- Repo chỉ chứa code web và các chương đã đăng, **không** chứa tài liệu nội bộ (xem mục 6.1).
+1. **Tạo máy chủ:** mở https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fwalinejs%2Fwaline%2Ftree%2Fmain%2Fexample , đăng nhập Vercel bằng GitHub, đặt tên dự án (ví dụ `vkvd-binh-luan`) rồi bấm **Create**. Vercel tạo một repo mới từ mẫu của Waline và chạy nó.
+2. **Tạo cơ sở dữ liệu:** trong dự án trên Vercel, vào **Storage** → **Create Database** → chọn **Neon** → **Continue**, để mặc định các lựa chọn và bấm tiếp tới khi xong.
+3. **Tạo bảng:** bấm vào cơ sở dữ liệu vừa tạo → **Open in Neon** → **SQL Editor**. Dán toàn bộ nội dung file https://github.com/walinejs/waline/blob/main/assets/waline.pgsql vào rồi bấm **Run**.
+4. **Chạy lại máy chủ:** về Vercel → **Deployments** → ở lần triển khai mới nhất bấm **⋯** → **Redeploy**. Đợi trạng thái **Ready** rồi bấm **Visit**: địa chỉ mở ra (dạng `https://ten-du-an.vercel.app`) là địa chỉ máy chủ.
+5. **Tạo tài khoản quản trị ngay:** mở `<địa chỉ máy chủ>/ui/register` và đăng ký. **Người đăng ký đầu tiên là quản trị viên**, nên làm bước này trước khi công bố địa chỉ.
+6. **(Nên làm) Duyệt bình luận trước khi hiện:** trên Vercel → **Settings** → **Environment Variables**, thêm `COMMENT_AUDIT` = `true`, rồi Redeploy. Từ đó bình luận mới chờ em duyệt ở trang quản trị mới hiện.
 
-Các bước:
+### 7.2 Nối trang truyện với máy chủ
 
-1. **Bật Discussions:** repo → **Settings** → **General** → kéo xuống **Features** → tick **Discussions**.
-2. **Cài app Giscus:** mở https://github.com/apps/giscus → **Install** → chọn **Only select repositories** → chọn đúng repo này.
-3. **Chọn chuyên mục:** trong tab **Discussions** của repo, dùng chuyên mục có sẵn **Announcements**, hoặc tạo một chuyên mục mới kiểu *Announcement*. Với kiểu này chỉ em và Giscus tạo được chủ đề mới, người đọc chỉ trả lời.
-4. **Lấy mã:** mở https://giscus.app → ô **Repository** gõ `ten-ban/ten-repo` (phải hiện dấu tích xanh) → mục **Discussion Category** chọn chuyên mục ở bước 3. Kéo xuống phần **Enable giscus**, chép bốn giá trị trong đoạn mã:
-   - `data-repo` → `PUBLIC_GISCUS_REPO`
-   - `data-repo-id` → `PUBLIC_GISCUS_REPO_ID`
-   - `data-category` → `PUBLIC_GISCUS_CATEGORY`
-   - `data-category-id` → `PUBLIC_GISCUS_CATEGORY_ID`
+- GitHub Pages: thêm biến `PUBLIC_WALINE_SERVER_URL` = địa chỉ máy chủ vào **Variables** như mục 6.2, rồi chạy lại bản build (tab **Actions** → **Re-run all jobs**, hoặc đẩy code mới).
+- Netlify: thêm cùng biến đó vào **Environment variables** như mục 6.3.
+- Muốn thử trên máy: điền vào `.env` rồi chạy lại `npm run dev`.
 
-   Các lựa chọn khác trên giscus.app (cách ghép trang, giao diện...) không cần chỉnh, vì trang đã tự đặt.
-5. **Điền bốn giá trị đó:**
-   - GitHub Pages: thêm vào **Variables** như mục 6.2.
-   - Netlify: thêm vào **Environment variables** như mục 6.3.
-   - Muốn thử trên máy: điền vào `.env` rồi chạy lại `npm run dev`.
-6. Đẩy code lên hoặc chạy lại bản build. Phần bình luận sẽ hiện ở cuối chương.
+### 7.3 Quản lý bình luận
 
-Mỗi chương có một chủ đề riêng trên Discussions, tên là `chuong-1`, `chuong-2`... Giao diện tiếng Việt và tiếng Anh dùng **chung** một chủ đề. Chủ đề được tạo tự động khi có người bình luận đầu tiên.
+- Trang quản trị: `<địa chỉ máy chủ>/ui`. Ở đây em duyệt, sửa, đánh dấu rác hoặc xóa bình luận.
+- Khi bình luận dưới chương, bấm **Đăng nhập** trong khung và dùng tài khoản quản trị để bình luận có nhãn tác giả. Người đọc không cần đăng nhập.
+- Mỗi chương có một chủ đề riêng, mã là `/chuong-1`, `/chuong-2`... Giao diện tiếng Việt và tiếng Anh dùng **chung** một chủ đề.
 
-Về quyền riêng tư: khung Giscus chỉ được tải khi người đọc cuộn tới gần phần bình luận (chế độ cuộn) hoặc bấm "Bình luận về chương này" (chế độ lật trang). Đọc truyện mà không xuống phần bình luận thì trình duyệt không kết nối tới giscus.app.
+Về quyền riêng tư: thư viện Waline nằm trong bản build của trang, chỉ được tải khi người đọc cuộn tới gần phần bình luận (chế độ cuộn) hoặc bấm "Bình luận về chương này" (chế độ lật trang). Biểu tượng cảm xúc, tìm ảnh động và tải ảnh lên đều đã tắt. Trang chỉ kết nối tới máy chủ Waline của em, cộng với dịch vụ ảnh đại diện Waline dùng mặc định (Libravatar), nơi ảnh được tạo từ email nếu người đọc có ghi.
 
 ---
 
